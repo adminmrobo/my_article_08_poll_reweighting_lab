@@ -241,6 +241,7 @@ body.g-core .jt:not([data-core]){border-bottom:0;cursor:auto}
 </style>
 
 
+
 <link rel="alternate" hreflang="ko" href="X1_poll_reweighting.html"><link rel="alternate" hreflang="en" href="X1_poll_reweighting.en.html"><link rel="alternate" hreflang="zh-CN" href="X1_poll_reweighting.zh.html"><link rel="alternate" hreflang="ja" href="X1_poll_reweighting.ja.html"><link rel="alternate" hreflang="uz" href="X1_poll_reweighting.uz.html"><link rel="alternate" hreflang="ru" href="X1_poll_reweighting.ru.html"><link rel="alternate" hreflang="vi" href="X1_poll_reweighting.vi.html"><link rel="alternate" hreflang="x-default" href="X1_poll_reweighting.html"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"Noto Sans SC",system-ui,sans-serif}</style><style data-i18n-cjk>*{word-break:normal!important;line-break:strict}</style>
 <style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
 <body>
@@ -1514,6 +1515,9 @@ Study({quiz:{
          {q:'原始三步加权式的极端应答者分类器训练准确率为100%，原因是以下哪项？',o:['因为完美地找出了极端应答者','因为用同一变量重新预测了研究者以规则贴上的标签','因为样本足够大'],a:1,why:'如果正确标签是研究者定义的规则而非实际行为，分类器只需重新学习这条规则，就能获得很高的准确率。',hint:'看看结果解读第3条。'}]
 }});
 Gloss({
+  '卡尔曼滤波':['卡尔曼滤波','方法','在每次有新调查进来时，都按照误差大小把前一天的估计与今天的调查混合起来，从而修正真实值的变化轨迹的计算。'],
+  'MCMC':['MCMC（马尔可夫链蒙特卡洛）','方法','逐步微调答案的候选值，反复抽取大量样本，再用这些样本同时估计不确定性的贝叶斯计算方法。'],
+  'logit':['logit（对数几率）','尺度','将概率 p 变换为 log(p ÷ (1 − p)) 的尺度。即使在接近 0 和 1 的地方也能以同等大小移动，因此常用于同时移动支持率。'],
   '总体':['总体','基础','想要了解的整个群体。这里指选民全体。'],
   '无应答偏差':['无应答偏差','陷阱','由于应答者与非应答者的想法不同而产生的偏差。即使扩大样本也不会减少。'],
   '偏差（bias）':['偏差（偏倚，bias）','基础','即使重复相同方法，结果仍系统性偏向一侧的误差。'],
