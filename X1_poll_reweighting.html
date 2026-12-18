@@ -241,6 +241,7 @@ body.g-core .jt:not([data-core]){border-bottom:0;cursor:auto}
 </style>
 
 
+
 <link rel="alternate" hreflang="ko" href="X1_poll_reweighting.html"><link rel="alternate" hreflang="en" href="X1_poll_reweighting.en.html"><link rel="alternate" hreflang="zh-CN" href="X1_poll_reweighting.zh.html"><link rel="alternate" hreflang="ja" href="X1_poll_reweighting.ja.html"><link rel="alternate" hreflang="uz" href="X1_poll_reweighting.uz.html"><link rel="alternate" hreflang="ru" href="X1_poll_reweighting.ru.html"><link rel="alternate" hreflang="vi" href="X1_poll_reweighting.vi.html"><link rel="alternate" hreflang="x-default" href="X1_poll_reweighting.html">
 </head>
 <body>
@@ -1514,6 +1515,9 @@ Study({quiz:{
          {q:'원래 3단계 가중식의 극단응답자 분류기 학습 정확도가 100%로 나온 이유로 맞는 것은?',o:['극단응답자를 완벽하게 찾아냈기 때문','규칙으로 붙인 라벨을 같은 변수로 다시 맞혔기 때문','표본이 충분히 커서'],a:1,why:'정답 라벨이 실제 행동이 아니라 연구자가 정한 규칙이면, 분류기는 그 규칙을 다시 배우는 것만으로 높은 정확도를 얻어요.',hint:'결과 풀이 3번을 보세요.'}]
 }});
 Gloss({
+  '칼만 필터':['칼만 필터','방법','새 조사가 들어올 때마다 어제까지의 추정과 오늘 조사를 오차 크기에 맞춰 섞어, 참값의 길을 고쳐 그리는 계산.'],
+  'MCMC':['MCMC (마르코프 연쇄 몬테카를로)','방법','답의 후보를 조금씩 옮겨 가며 수없이 뽑아, 그 모음으로 불확실성까지 한꺼번에 추정하는 베이지안 계산법.'],
+  'logit':['logit (로짓)','척도','확률 p를 log(p ÷ (1 − p))로 바꾼 눈금. 0과 1 근처에서도 같은 크기로 옮길 수 있어 지지율을 함께 움직일 때 쓴다.'],
   '모집단':['모집단','기초','알고 싶은 집단 전체. 여기서는 유권자 전체예요.'],
   '무응답 편향':['무응답 편향','함정','답하는 사람과 답하지 않는 사람의 생각이 달라서 생기는 치우침. 표본을 키워도 줄지 않아요.'],
   '치우침':['치우침 (편향, bias)','기초','같은 방법을 여러 번 반복해도 한쪽으로 쏠려 남는 오차.'],

@@ -241,6 +241,7 @@ body.g-core .jt:not([data-core]){border-bottom:0;cursor:auto}
 </style>
 
 
+
 <link rel="alternate" hreflang="ko" href="X1_poll_reweighting.html"><link rel="alternate" hreflang="en" href="X1_poll_reweighting.en.html"><link rel="alternate" hreflang="zh-CN" href="X1_poll_reweighting.zh.html"><link rel="alternate" hreflang="ja" href="X1_poll_reweighting.ja.html"><link rel="alternate" hreflang="uz" href="X1_poll_reweighting.uz.html"><link rel="alternate" hreflang="ru" href="X1_poll_reweighting.ru.html"><link rel="alternate" hreflang="vi" href="X1_poll_reweighting.vi.html"><link rel="alternate" hreflang="x-default" href="X1_poll_reweighting.html"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"Noto Sans JP",system-ui,sans-serif}</style><style data-i18n-cjk>*{word-break:normal!important;line-break:strict}h1,h2,h3{word-break:auto-phrase!important}</style>
 <style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
 <body>
@@ -1514,6 +1515,9 @@ Study({quiz:{
          {q:'元の3段階重み付け式の極端回答者分類器の学習正解率が100%になった理由として正しいのは？',o:['極端回答者を完璧に見つけたから','ルールで付けたラベルを同じ変数で再び当てたから','標本が十分大きかったから'],a:1,why:'正解ラベルが実際の行動ではなく研究者の決めたルールなら、分類器はそのルールを再び学ぶだけで高い正解率を得ます。',hint:'結果の解説3番を見てください。'}]
 }});
 Gloss({
+  'カルマンフィルター':['カルマンフィルター','方法','A calculation that, each time new survey data comes in, blends yesterday\'s estimate with today\'s survey according to the size of their errors, redrawing the path of the true value.'],
+  'MCMC':['MCMC (Markov chain Monte Carlo)','方法','A Bayesian calculation method that repeatedly draws many candidate answers while slowly shifting them, and uses that collection to estimate uncertainty all at once.'],
+  'logit':['logit','scale','A scale that converts a probability p into log(p ÷ (1 − p)). Because it can move with the same size near both 0 and 1, it is used when moving approval ratings together.'],
   '母集団':['母集団','基礎','知りたい集団の全体。ここでは有権者全体です。'],
   '無回答の偏り':['無回答の偏り','落とし穴','答える人と答えない人の考えが違うことで生じる偏り。標本を増やしても減りません。'],
   '偏り':['偏り（バイアス、bias）','基礎','同じ方法を何度繰り返しても一方に寄って残る誤差。'],
