@@ -9,6 +9,8 @@
 강성 지지층이 더 많이 답하는 여론조사로 유권자 전체의 생각을 추정하는 방법을 다루는 저장소입니다.
 글 · 안상선 ((주)M-Robo 대표) · AI 보조 제작
 
+![연구 절차 흐름도](docs/process_flow.gif)
+
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 첫 화면 (GitHub Pages) |
@@ -16,6 +18,8 @@
 | `pollcal/` | 보정법 비교 프로그램 (Python). `python -m pollcal run` |
 | `results/results.json`, `results/benchmark.csv` | 프로그램 실행 결과 (7 시나리오 × 100번 × 방법 7). 해설 페이지가 이 파일을 그대로 싣는다 |
 | `assembly_2028.html` | 총선 시나리오 — 20·30대 투표율이 오르고 늘어난 표가 야당으로 갈 때 254개 선거구와 비례 46석 (조건부 계산) |
+| `process.html`, `docs/process_flow.gif`, `docs/process_flow.mp4` | 연구 절차 흐름도 (움직이는 페이지, 그림, 영상) |
+| `data/raw/` | 원본 자료와 출처·해시 목록 (`data/raw/README.md`). `python scripts/verify_data.py`로 확인 |
 | `frame_v0.html` | 사후층화 표 v1 결과 페이지 (주소는 그대로, 외국어판은 아직 v0) |
 | `data/frame_v1_*.csv`, `data/frame_v1_checks.json` | 사후층화 표 v1과 검증 값 |
 | `data/persona/` | Nemotron-Personas-Korea 원자료 1,000,000행을 센 표 (시군구 252 × 성 × 나이, 시도 × 성 × 나이 × 학력) |
