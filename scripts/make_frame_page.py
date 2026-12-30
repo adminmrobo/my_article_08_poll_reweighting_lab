@@ -75,8 +75,8 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">{(ROOT/'sc
 <!-- lab-kg:body --><!-- /lab-kg:body -->
 <footer><div class="wrap"><h3>자료와 출처</h3><ul>
 <li><a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea</a> (CC BY 4.0), 원자료 집계 2026-12-30</li><li>Kim, Chang-Eop (2026), <a href="https://github.com/eopchang/nemotron-personas-korea-audit">nemotron-personas-korea-audit</a> (CC BY 4.0)</li>
-<li>2025년 대선 개표: 중앙선거관리위원회 대통령선거 개표결과(공공데이터포털)</li><li>나이별·성별 투표율: <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=426801&amp;idx_cd=4268&amp;freq=U&amp;period=N">국가지표체계</a>, <a href="https://www.hankookilbo.com/News/Read/A2025120816540001516">한국일보 2025-12-08</a></li>
-<li>나이·성별 출구조사(방송3사): <a href="https://www.mt.co.kr/politics/2025/06/03/2025060320203179367">머니투데이 2025-06-03</a>, 출구조사와 개표 결과의 차이: <a href="https://www.khan.co.kr/article/202506041825001">경향신문 2025-06-04</a></li></ul>
+<li>2025년 대선 개표: 중앙선거관리위원회 대통령선거 개표결과(공공데이터포털)</li><li>나이별·성별 투표율: <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=426801&amp;idx_cd=4268&amp;freq=U&amp;period=N">국가지표체계</a>, 중앙선거관리위원회 <a href="https://www.nec.go.kr/site/nec/ex/bbs/View.do?cbIdx=1090&amp;bcIdx=297614">제21대 대통령선거 투표율 분석</a></li>
+<li>나이·성별 출구조사(방송3사): <a href="https://news.sbs.co.kr/news/endPage.do?news_id=N1008124974">SBS 2025-06-03</a>, 출구조사와 개표 결과의 차이: <a href="https://www.khan.co.kr/article/202506041825001">경향신문 2025-06-04</a></li></ul>
 <p>다시 만들기: <code>python scripts/build_frame_v1.py</code> → <code>python scripts/make_frame_page.py</code> → <code>python kg/reapply.py</code></p></div></footer>
 <script>var PV={json.dumps(pv, ensure_ascii=False, separators=(",", ":"))},AS={json.dumps(C["age_sex"], ensure_ascii=False, separators=(",", ":"))};
 """+r"""
