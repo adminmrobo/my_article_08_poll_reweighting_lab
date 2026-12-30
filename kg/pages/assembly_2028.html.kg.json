@@ -1,0 +1,440 @@
+{
+ "version": "1.0",
+ "page": "assembly_2028",
+ "nodes": [
+  {
+   "id": "lab:method/turnout-scenario",
+   "type": "Method",
+   "label": {
+    "ko": "투표율 시나리오 계산",
+    "en": "turnout-scenario"
+   },
+   "page": "assembly_2028",
+   "anchor": "#lab",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "선거구마다 지난 개표 결과에 늘어난 표를 더해 당선 정당이 바뀌는지 보는 조건부 계산이다."
+   }
+  },
+  {
+   "id": "lab:concept/youth-turnout",
+   "type": "Concept",
+   "label": {
+    "ko": "20·30대 투표율",
+    "en": "youth-turnout"
+   },
+   "page": "assembly_2028",
+   "anchor": "#result",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "2024년 총선에서 20대 52.4%, 30대 55.1%였다."
+   }
+  },
+  {
+   "id": "lab:concept/added-votes",
+   "type": "Concept",
+   "label": {
+    "ko": "늘어난 표",
+    "en": "added-votes"
+   },
+   "page": "assembly_2028",
+   "anchor": "#how",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "유권자 수에 20·30대 비율과 투표율 상승 폭을 곱한 값이다."
+   }
+  },
+  {
+   "id": "lab:concept/opposition-share",
+   "type": "Concept",
+   "label": {
+    "ko": "늘어난 표 중 야당 몫",
+    "en": "opposition-share"
+   },
+   "page": "assembly_2028",
+   "anchor": "#how",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "늘어난 표 가운데 야당으로 가는 비율이다. 67%라면 차이를 줄이는 표는 34%이다."
+   }
+  },
+  {
+   "id": "lab:metric/flip-turnout",
+   "type": "Metric",
+   "label": {
+    "ko": "뒤집히는 상승 폭",
+    "en": "flip-turnout"
+   },
+   "page": "assembly_2028",
+   "anchor": "#district",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "야당 후보가 역전하는 데 필요한 20·30대 투표율 상승 폭이다."
+   }
+  },
+  {
+   "id": "lab:concept/uniform-swing",
+   "type": "Concept",
+   "label": {
+    "ko": "지지 이동(모든 선거구에 같은 폭)",
+    "en": "uniform-swing"
+   },
+   "page": "assembly_2028",
+   "anchor": "#result",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "전국 여론의 변화를 모든 선거구에 같은 크기로 적용하는 방법이다."
+   }
+  },
+  {
+   "id": "lab:concept/proportional-seats",
+   "type": "Concept",
+   "label": {
+    "ko": "비례대표 46석 배분",
+    "en": "proportional-seats"
+   },
+   "page": "assembly_2028",
+   "anchor": "#pr",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "정당 득표율로 나누는 46석이다. 3% 기준은 2026년 1월 위헌 결정으로 효력을 잃었다."
+   }
+  },
+  {
+   "id": "lab:concept/poll-mode-gap",
+   "type": "Concept",
+   "label": {
+    "ko": "조사 방식에 따른 차이",
+    "en": "poll-mode-gap"
+   },
+   "page": "assembly_2028",
+   "anchor": "#result",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "전화면접과 자동응답(ARS) 조사가 서로 다른 의석 결과를 낸다."
+   }
+  },
+  {
+   "id": "lab:concept/synthetic-population",
+   "type": "Concept",
+   "label": {
+    "ko": "가상 한국인 표",
+    "en": "synthetic-population"
+   },
+   "page": "assembly_2028",
+   "anchor": "#persona",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "NVIDIA 가상 한국인 100만 명을 나이·성별·지역·학력으로 직접 센 인구 표이다."
+   }
+  },
+  {
+   "id": "lab:claim/persona-resolution",
+   "type": "Claim",
+   "label": {
+    "ko": "시군구까지 나누면 연령 비율 오차가 준다",
+    "en": "persona-resolution"
+   },
+   "page": "assembly_2028",
+   "anchor": "#persona",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "선거구 20·30대 비율의 평균 오차가 전국 평균 하나를 쓸 때 4.59%p에서 2.01%p로 줄었다."
+   }
+  },
+  {
+   "id": "lab:limitation/no-political-variable",
+   "type": "Limitation",
+   "label": {
+    "ko": "정치 성향 변수 없음",
+    "en": "no-political-variable"
+   },
+   "page": "assembly_2028",
+   "anchor": "#persona",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "가상 한국인 자료에는 정당 지지나 투표 이력이 없다."
+   }
+  },
+  {
+   "id": "lab:limitation/conditional-only",
+   "type": "Limitation",
+   "label": {
+    "ko": "예측이 아닌 조건부 계산",
+    "en": "conditional-only"
+   },
+   "page": "assembly_2028",
+   "anchor": "#limit",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-30",
+   "definition": {
+    "ko": "2028년의 후보, 선거구, 여론이 정해지지 않아 당선 예측으로 쓰지 않는다."
+   }
+  },
+  {
+   "id": "lab:topic/poll-calibration",
+   "type": "Topic",
+   "label": {
+    "ko": "여론조사 보정",
+    "en": "Poll calibration"
+   },
+   "page": "assembly_2028",
+   "anchor": "#kg",
+   "level": 1,
+   "status": "known",
+   "confidence": "medium",
+   "auto": "llmkg-2026-11-29"
+  },
+  {
+   "id": "lab:topic/sampling-design",
+   "type": "Topic",
+   "label": {
+    "ko": "표본 설계",
+    "en": "Sampling design"
+   },
+   "page": "assembly_2028",
+   "anchor": "#kg",
+   "level": 1,
+   "status": "known",
+   "confidence": "medium",
+   "auto": "llmkg-2026-11-29"
+  }
+ ],
+ "edges": [
+  {
+   "s": "lab:method/turnout-scenario",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#lab",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/youth-turnout",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#result",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/added-votes",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#how",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/opposition-share",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#how",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:metric/flip-turnout",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#district",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/uniform-swing",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#result",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/proportional-seats",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#pr",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/poll-mode-gap",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#result",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/synthetic-population",
+   "p": "lab:broader",
+   "o": "lab:topic/sampling-design",
+   "anchor": "#persona",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:claim/persona-resolution",
+   "p": "lab:broader",
+   "o": "lab:topic/sampling-design",
+   "anchor": "#persona",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:limitation/no-political-variable",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#persona",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:limitation/conditional-only",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#limit",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/youth-turnout",
+   "p": "lab:prerequisiteOf",
+   "o": "lab:concept/added-votes",
+   "anchor": "#how",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/added-votes",
+   "p": "lab:partOf",
+   "o": "lab:method/turnout-scenario",
+   "anchor": "#how",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/opposition-share",
+   "p": "lab:partOf",
+   "o": "lab:method/turnout-scenario",
+   "anchor": "#how",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:metric/flip-turnout",
+   "p": "lab:relatedTo",
+   "o": "lab:concept/added-votes",
+   "anchor": "#district",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/uniform-swing",
+   "p": "lab:relatedTo",
+   "o": "lab:concept/poll-mode-gap",
+   "anchor": "#result",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:method/turnout-scenario",
+   "p": "lab:hasLimitation",
+   "o": "lab:limitation/conditional-only",
+   "anchor": "#limit",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/synthetic-population",
+   "p": "lab:hasLimitation",
+   "o": "lab:limitation/no-political-variable",
+   "anchor": "#persona",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:claim/persona-resolution",
+   "p": "lab:relatedTo",
+   "o": "lab:concept/synthetic-population",
+   "anchor": "#persona",
+   "confidence": "low"
+  }
+ ]
+}
