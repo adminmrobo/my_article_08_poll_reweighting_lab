@@ -9,9 +9,9 @@ T = Path(tempfile.mkdtemp()); (T/"scripts").mkdir(); (T/"data/assembly").mkdir(p
 for s in ("prep_assembly_inputs.py", "prep_constituency_age.py"): shutil.copy(R/"scripts"/s, T/"scripts")
 nec = W/"nec/nec_assembly_20240410.csv"
 run = lambda *a: subprocess.run([sys.executable, *map(str, a)], check=True, stdout=subprocess.DEVNULL)
-run(T/"scripts/prep_constituency_age.py", W/"kosis/kosis_age5_dong_2023.csv", W/"compiled/dong_to_district2024.csv", nec, T/"age.json")
+run(T/"scripts/prep_constituency_age.py", W/"kosis/kosis_age5_dong_2023.csv", W/"compiled/dong_to_district2024.csv", nec, T/"age.json", T/"data/assembly/constituency_age5_2023.csv")
 run(T/"scripts/prep_assembly_inputs.py", nec, W/"nec/nec_presidential_20250603.csv", T/"age.json", W/"persona/persona_counts.json")
-for f in ("assembly/nec2024_constituency_votes.csv", "assembly/constituency_age_kosis2023.csv", "nec_pres2025_sido.csv", "persona/persona_sigungu_sex_age.csv", "persona/persona_sido_sex_age_edu.csv"):
+for f in ("assembly/nec2024_constituency_votes.csv", "assembly/constituency_age_kosis2023.csv", "assembly/constituency_age5_2023.csv", "nec_pres2025_sido.csv", "persona/persona_sigungu_sex_age.csv", "persona/persona_sido_sex_age_edu.csv"):
     say("data/"+f, (T/"data"/f).read_bytes() == (R/"data"/f).read_bytes())
 lg = lambda p: math.log(p/(1-p)); d = []
 for r in csv.DictReader(open(W/"compiled/district_two_party_2024_2026.csv", encoding="utf-8-sig")):

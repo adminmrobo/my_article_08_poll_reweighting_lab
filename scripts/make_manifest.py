@@ -5,7 +5,8 @@ R = Path(__file__).resolve().parent.parent; W = R/"data/raw"
 KO = "공공누리 제1유형(출처표시)"; I = {
 "nec/nec_assembly_20240410.csv": ("제22대 총선 투표구별 개표결과", "https://www.data.go.kr/data/15025527/fileData.do", KO, "GitHub weidkadf/elected28 사본", "총선 시나리오 출발점"),
 "nec/nec_presidential_20250603.csv": ("제21대 대선 투표구별 개표결과", "중앙선거관리위원회 (공공데이터포털)", KO, "GitHub weidkadf/elected28 사본", "사후층화 표 v1"),
-"kosis/kosis_age5_dong_2023.csv": ("읍면동·5세별 주민등록인구 2023년", "행정안전부 (KOSIS)", "출처표시", "GitHub neff3927-cpu/election-analysis 사본", "선거구 연령 구성"),
+"kosis/kosis_age5_dong_2023.csv": ("읍면동·5세별 주민등록인구 2023년 말", "행정안전부 (KOSIS)", "출처표시", "GitHub neff3927-cpu/election-analysis 사본", "선거구 연령 구성"),
+"kosis/kosis_age5_dong_2019.csv": ("읍면동·5세별 주민등록인구 2019년 말", "행정안전부 (KOSIS)", "출처표시", "GitHub neff3927-cpu/election-analysis 사본", "2028년 인구 추정"),
 "persona/persona_counts.json": ("가상 한국인 1,000,000행 집계", "https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea", "CC BY 4.0", "scripts/count_personas_browser.js 로 직접 셈", "표 v1, 시나리오, 이점 실험"),
 "map/2024_22_Elec_simplify.json": ("제22대 선거구 경계", "https://github.com/OhmyNews/2024_22_elec_map", "자유 이용 (오마이뉴스)", "GitHub", "지도"),
 "compiled/dong_to_district2024.csv": ("읍면동과 선거구 대응", "https://github.com/weidkadf/elected28 data/dong_panel.csv", "명시 없음", "필요한 항목만 발췌", "선거구 연령 구성"),
