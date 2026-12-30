@@ -11,21 +11,21 @@ from pathlib import Path
 AGES = ["19-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 SEXES = ["남", "여"]
 REGIONS = ["수도권", "영남", "호남", "충청·강원·제주"]
-# 사후층화 표 v0 의 시도 약칭 → 4권역
+# 사후층화 표의 시도 약칭 → 4권역
 REGION_OF = {"서울": 0, "경기": 0, "인천": 0, "부산": 1, "대구": 1, "울산": 1, "경상북": 1, "경상남": 1,
              "광주": 2, "전북": 2, "전라남": 2, "대전": 3, "세종": 3, "충청북": 3, "충청남": 3, "강원": 3, "제주": 3}
 
 DEFAULT = {
     "seed": 20251029,
     "population_size": 200000,
-    "composition": {"value": "data/frame_v0_age_sex_prov_edu.csv", "anchor": "data",
-                    "note": "연령6×성별2×권역4 인구 비율 = 사후층화 표 v0 (가상 한국인 100만 명 집계, 감사 결과 시도·연령은 공식 통계와 근접)"},
+    "composition": {"value": "data/frame_v1_age_sex_prov_edu.csv", "anchor": "data",
+                    "note": "연령6×성별2×권역4 인구 비율 = 사후층화 표 v1 (가상 한국인 원자료 100만 행 집계, 감사 결과 시도·연령은 공식 통계와 근접)"},
     "vote_structure": {"anchor": "data",
-                       "note": "가상 후보 A의 칸별 지지율 p_c를 logit(p)=α[연령,성별]+β[권역]로 두고, 2025 대선 연령·성별 출구조사와 권역별 득표(이재명 득표를 A로 본뜸)에 맞춰 계산. 실제 후보와 무관한 가상 세계"},
+                       "note": "가상 후보 A의 집단별 지지율 p_c를 logit(p)=α[연령,성별]+β[권역]로 두고, 2025 대선 연령·성별 출구조사와 권역별 득표(이재명 득표를 A로 본뜸)에 맞춰 계산. 실제 후보와 무관한 가상 세계"},
     "cell_deviation_sd": {"value": 0.3, "anchor": "assume",
-                          "note": "칸(연령×성별×권역)마다 주효과로 설명되지 않는 지지율 차이 (logit 척도 표준편차). 부분 풀링(④)이 다루는 몫"},
+                          "note": "집단(연령×성별×권역)마다 주효과로 설명되지 않는 지지율 차이 (logit 척도 표준편차). 부분 풀링(④)이 다루는 몫"},
     "strong_share": {"value": 0.5, "anchor": "assume",
-                     "note": "칸마다 강성층(강성 A + 강성 B) 비율. 강성층 안에서 A·B는 칸 지지율 비례로 나뉨"},
+                     "note": "집단마다 강성층(강성 A + 강성 B) 비율. 강성층 안에서 A·B는 집단 지지율 비례로 나뉨"},
     "strong_loyalty": {"value": 0.95, "anchor": "assume", "note": "강성 A층이 A를 지지할 확률 (강성 B층은 1−이 값)"},
     "past_vote": {"anchor": "assume", "value": {"strongA": [0.82, 0.06, 0.12], "strongB": [0.06, 0.82, 0.12],
                                                  "middle_if_A": [0.45, 0.27, 0.28], "middle_if_B": [0.27, 0.45, 0.28]},
@@ -57,9 +57,9 @@ DEFAULT = {
     "backtest": {"elections": 6, "bias_mean_pp": 2.0, "bias_sd_pp": 1.5, "house_effects_pp": [2.0, -1.0, 0.5, -1.5],
                  "anchor": "assume", "note": "⑤ 여러 조사 합치기·선거 단위 교차검증용 가상 선거들"},
     "sources": {
-        "frame_v0": "사후층화 표 v0 (이 저장소 data/)",
+        "frame_v1": "사후층화 표 v1 (이 저장소 data/)",
         "exitpoll": "방송3사 출구조사 연령·성별 (머니투데이 2025-06-03)",
-        "region": "시도별 득표 (노컷뉴스 2025-06-04 외, scripts/region_2025.py 출처 표시)",
+        "region": "시도별 득표 (중앙선거관리위원회 개표결과 합산, data/nec_pres2025_sido.csv)",
         "ars_gap": "문화일보 2023-10-23 「조사협회 “ARS는 비과학적”」",
     },
 }
