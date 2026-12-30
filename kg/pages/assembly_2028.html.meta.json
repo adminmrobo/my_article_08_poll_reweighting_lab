@@ -1,9 +1,9 @@
 {
- "title": "사후층화 표 v0",
- "number": "01",
+ "title": "20·30대가 더 투표하면 총선은 어떻게 바뀌나",
+ "number": "02",
  "series": "여론조사 보정 연구실",
- "date": "2026-11-29",
- "version": "1.1",
+ "date": "2026-12-30",
+ "version": "1.0",
  "creator": [
   {
    "name": "안상선",
@@ -17,16 +17,16 @@
   }
  ],
  "about": [
-  "lab:framework/poststratification-table",
-  "lab:method/exit-poll-population-weighting",
-  "lab:metric/count-gap",
-  "lab:method/calibration-to-national-result",
-  "lab:concept/turnout-by-age-sex"
+  "lab:method/turnout-scenario",
+  "lab:concept/youth-turnout",
+  "lab:concept/added-votes",
+  "lab:concept/opposition-share",
+  "lab:metric/flip-turnout"
  ],
  "basedOn": [],
  "educationalLevel": "입문~중급",
  "license": "",
- "url": "https://adminmrobo.github.io/my_article_08_poll_reweighting_lab/scripts/frame_page_template.html",
+ "url": "https://adminmrobo.github.io/my_article_08_poll_reweighting_lab/assembly_2028.html",
  "registry": "KG_00_registry 0.3",
  "seeAlso": "",
  "suggestedCitation": "안상선 (2026). 여론조사 보정 연구실."

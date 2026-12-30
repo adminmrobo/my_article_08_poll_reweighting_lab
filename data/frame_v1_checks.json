@@ -1,0 +1,658 @@
+{
+ "version": "v1",
+ "built": "2026-12-30",
+ "persona_rows": 1000000,
+ "cells": 816,
+ "cells_empty": 1,
+ "cells_under_30": 43,
+ "v0_ipf_vs_raw": {
+  "total_variation_pct": 5.9,
+  "max_cell_persons": 3031,
+  "median_rel_err_pct": 12.8
+ },
+ "gap_uniform_turnout": {
+  "이재명": 3.94,
+  "김문수": -4.23,
+  "이준석": -0.09
+ },
+ "gap_age_turnout": {
+  "이재명": 4.01,
+  "김문수": -3.89,
+  "이준석": -0.46
+ },
+ "v0_region_err": {
+  "max": [
+   "세종",
+   "kim_ms",
+   6.25
+  ],
+  "mean_abs": {
+   "lee_jm": 0.28,
+   "kim_ms": 0.54,
+   "lee_js": 0.36,
+   "turnout": 0.86
+  }
+ },
+ "national_shares_reproduced": {
+  "이재명": 49.38,
+  "김문수": 41.2,
+  "이준석": 8.34,
+  "기타": 1.09
+ },
+ "national_official": {
+  "이재명": 49.42,
+  "김문수": 41.15,
+  "이준석": 8.34,
+  "기타": 1.09
+ },
+ "turnout_frame": 79.37,
+ "fit_abs_err": {
+  "시도": 7.632783294297951e-17,
+  "연령성별": 6.938893903907228e-18,
+  "인구": 1.0408340855860843e-17
+ },
+ "age_sex": [
+  {
+   "age": "19-29",
+   "sex": "남자",
+   "turnout": 73.8,
+   "frame_lee_jm": 21.0,
+   "frame_kim_ms": 39.4,
+   "frame_lee_js": 38.2,
+   "exit_lee_jm": 24.0,
+   "exit_kim_ms": 36.9,
+   "exit_lee_js": 37.2
+  },
+  {
+   "age": "19-29",
+   "sex": "여자",
+   "turnout": 75.2,
+   "frame_lee_jm": 54.7,
+   "frame_kim_ms": 29.0,
+   "frame_lee_js": 11.4,
+   "exit_lee_jm": 58.1,
+   "exit_kim_ms": 25.3,
+   "exit_lee_js": 10.3
+  },
+  {
+   "age": "30-39",
+   "sex": "남자",
+   "turnout": 74.3,
+   "frame_lee_jm": 34.0,
+   "frame_kim_ms": 37.7,
+   "frame_lee_js": 27.1,
+   "exit_lee_jm": 37.9,
+   "exit_kim_ms": 34.5,
+   "exit_lee_js": 25.8
+  },
+  {
+   "age": "30-39",
+   "sex": "여자",
+   "turnout": 75.7,
+   "frame_lee_jm": 53.1,
+   "frame_kim_ms": 35.2,
+   "frame_lee_js": 10.1,
+   "exit_lee_jm": 57.3,
+   "exit_kim_ms": 31.2,
+   "exit_lee_js": 9.3
+  },
+  {
+   "age": "40-49",
+   "sex": "남자",
+   "turnout": 75.7,
+   "frame_lee_jm": 69.1,
+   "frame_kim_ms": 24.3,
+   "frame_lee_js": 5.9,
+   "exit_lee_jm": 72.8,
+   "exit_kim_ms": 21.0,
+   "exit_lee_js": 5.3
+  },
+  {
+   "age": "40-49",
+   "sex": "여자",
+   "turnout": 77.1,
+   "frame_lee_jm": 68.9,
+   "frame_kim_ms": 27.0,
+   "frame_lee_js": 3.3,
+   "exit_lee_jm": 72.6,
+   "exit_kim_ms": 23.4,
+   "exit_lee_js": 3.0
+  },
+  {
+   "age": "50-59",
+   "sex": "남자",
+   "turnout": 81.0,
+   "frame_lee_jm": 67.7,
+   "frame_kim_ms": 27.9,
+   "frame_lee_js": 3.5,
+   "exit_lee_jm": 71.5,
+   "exit_kim_ms": 24.2,
+   "exit_lee_js": 3.2
+  },
+  {
+   "age": "50-59",
+   "sex": "여자",
+   "turnout": 82.5,
+   "frame_lee_jm": 64.0,
+   "frame_kim_ms": 31.6,
+   "frame_lee_js": 3.6,
+   "exit_lee_jm": 68.1,
+   "exit_kim_ms": 27.6,
+   "exit_lee_js": 3.3
+  },
+  {
+   "age": "60-69",
+   "sex": "남자",
+   "turnout": 86.4,
+   "frame_lee_jm": 43.9,
+   "frame_kim_ms": 52.5,
+   "frame_lee_js": 2.9,
+   "exit_lee_jm": 48.6,
+   "exit_kim_ms": 47.7,
+   "exit_lee_js": 2.7
+  },
+  {
+   "age": "60-69",
+   "sex": "여자",
+   "turnout": 88.1,
+   "frame_lee_jm": 42.8,
+   "frame_kim_ms": 54.8,
+   "frame_lee_js": 2.0,
+   "exit_lee_jm": 47.5,
+   "exit_kim_ms": 50.0,
+   "exit_lee_js": 1.9
+  },
+  {
+   "age": "70+",
+   "sex": "남자",
+   "turnout": 78.7,
+   "frame_lee_jm": 27.3,
+   "frame_kim_ms": 70.0,
+   "frame_lee_js": 2.1,
+   "exit_lee_jm": 31.3,
+   "exit_kim_ms": 65.8,
+   "exit_lee_js": 2.1
+  },
+  {
+   "age": "70+",
+   "sex": "여자",
+   "turnout": 80.2,
+   "frame_lee_jm": 31.8,
+   "frame_kim_ms": 67.0,
+   "frame_lee_js": 1.0,
+   "exit_lee_jm": 36.2,
+   "exit_kim_ms": 62.6,
+   "exit_lee_js": 1.0
+  }
+ ],
+ "region": [
+  {
+   "prov": "경기",
+   "lee_jm": 52.21,
+   "kim_ms": 37.95,
+   "lee_js": 8.84,
+   "turnout": 79.36
+  },
+  {
+   "prov": "서울",
+   "lee_jm": 47.13,
+   "kim_ms": 41.56,
+   "lee_js": 9.95,
+   "turnout": 80.08
+  },
+  {
+   "prov": "부산",
+   "lee_jm": 40.14,
+   "kim_ms": 51.4,
+   "lee_js": 7.55,
+   "turnout": 78.37
+  },
+  {
+   "prov": "경상남",
+   "lee_jm": 39.4,
+   "kim_ms": 51.99,
+   "lee_js": 7.47,
+   "turnout": 78.53
+  },
+  {
+   "prov": "인천",
+   "lee_jm": 51.68,
+   "kim_ms": 38.45,
+   "lee_js": 8.75,
+   "turnout": 77.7
+  },
+  {
+   "prov": "경상북",
+   "lee_jm": 25.53,
+   "kim_ms": 66.87,
+   "lee_js": 6.69,
+   "turnout": 78.94
+  },
+  {
+   "prov": "대구",
+   "lee_jm": 23.23,
+   "kim_ms": 67.63,
+   "lee_js": 8.29,
+   "turnout": 80.18
+  },
+  {
+   "prov": "충청남",
+   "lee_jm": 47.68,
+   "kim_ms": 43.27,
+   "lee_js": 8.01,
+   "turnout": 75.98
+  },
+  {
+   "prov": "전라남",
+   "lee_jm": 85.87,
+   "kim_ms": 8.54,
+   "lee_js": 4.7,
+   "turnout": 83.58
+  },
+  {
+   "prov": "전북",
+   "lee_jm": 82.65,
+   "kim_ms": 10.9,
+   "lee_js": 5.49,
+   "turnout": 82.47
+  },
+  {
+   "prov": "충청북",
+   "lee_jm": 47.47,
+   "kim_ms": 43.22,
+   "lee_js": 8.23,
+   "turnout": 77.26
+  },
+  {
+   "prov": "강원",
+   "lee_jm": 43.96,
+   "kim_ms": 47.31,
+   "lee_js": 7.7,
+   "turnout": 77.57
+  },
+  {
+   "prov": "대전",
+   "lee_jm": 48.51,
+   "kim_ms": 40.59,
+   "lee_js": 9.77,
+   "turnout": 78.72
+  },
+  {
+   "prov": "광주",
+   "lee_jm": 84.77,
+   "kim_ms": 8.02,
+   "lee_js": 6.23,
+   "turnout": 83.9
+  },
+  {
+   "prov": "울산",
+   "lee_jm": 42.54,
+   "kim_ms": 47.57,
+   "lee_js": 8.51,
+   "turnout": 80.04
+  },
+  {
+   "prov": "제주",
+   "lee_jm": 54.77,
+   "kim_ms": 34.79,
+   "lee_js": 8.84,
+   "turnout": 74.58
+  },
+  {
+   "prov": "세종",
+   "lee_jm": 55.63,
+   "kim_ms": 33.22,
+   "lee_js": 9.89,
+   "turnout": 82.94
+  }
+ ],
+ "v0_region_diff": [
+  [
+   "경기",
+   "lee_jm",
+   -0.01
+  ],
+  [
+   "경기",
+   "kim_ms",
+   0.0
+  ],
+  [
+   "경기",
+   "lee_js",
+   -0.07
+  ],
+  [
+   "경기",
+   "turnout",
+   0.04
+  ],
+  [
+   "서울",
+   "lee_jm",
+   -0.03
+  ],
+  [
+   "서울",
+   "kim_ms",
+   0.04
+  ],
+  [
+   "서울",
+   "lee_js",
+   0.27
+  ],
+  [
+   "서울",
+   "turnout",
+   -0.68
+  ],
+  [
+   "부산",
+   "lee_jm",
+   -0.04
+  ],
+  [
+   "부산",
+   "kim_ms",
+   0.0
+  ],
+  [
+   "부산",
+   "lee_js",
+   -0.13
+  ],
+  [
+   "부산",
+   "turnout",
+   0.03
+  ],
+  [
+   "경상남",
+   "lee_jm",
+   0.0
+  ],
+  [
+   "경상남",
+   "kim_ms",
+   0.01
+  ],
+  [
+   "경상남",
+   "lee_js",
+   0.05
+  ],
+  [
+   "경상남",
+   "turnout",
+   -0.03
+  ],
+  [
+   "인천",
+   "lee_jm",
+   0.02
+  ],
+  [
+   "인천",
+   "kim_ms",
+   -0.01
+  ],
+  [
+   "인천",
+   "lee_js",
+   0.03
+  ],
+  [
+   "인천",
+   "turnout",
+   0.0
+  ],
+  [
+   "경상북",
+   "lee_jm",
+   -0.03
+  ],
+  [
+   "경상북",
+   "kim_ms",
+   0.03
+  ],
+  [
+   "경상북",
+   "lee_js",
+   -0.17
+  ],
+  [
+   "경상북",
+   "turnout",
+   -0.04
+  ],
+  [
+   "대구",
+   "lee_jm",
+   -0.03
+  ],
+  [
+   "대구",
+   "kim_ms",
+   -0.03
+  ],
+  [
+   "대구",
+   "lee_js",
+   -0.17
+  ],
+  [
+   "대구",
+   "turnout",
+   0.02
+  ],
+  [
+   "충청남",
+   "lee_jm",
+   0.02
+  ],
+  [
+   "충청남",
+   "kim_ms",
+   -0.07
+  ],
+  [
+   "충청남",
+   "lee_js",
+   0.01
+  ],
+  [
+   "충청남",
+   "turnout",
+   3.42
+  ],
+  [
+   "전라남",
+   "lee_jm",
+   0.03
+  ],
+  [
+   "전라남",
+   "kim_ms",
+   -0.34
+  ],
+  [
+   "전라남",
+   "lee_js",
+   0.12
+  ],
+  [
+   "전라남",
+   "turnout",
+   0.02
+  ],
+  [
+   "전북",
+   "lee_jm",
+   0.05
+  ],
+  [
+   "전북",
+   "kim_ms",
+   -0.55
+  ],
+  [
+   "전북",
+   "lee_js",
+   0.38
+  ],
+  [
+   "전북",
+   "turnout",
+   0.03
+  ],
+  [
+   "충청북",
+   "lee_jm",
+   -0.07
+  ],
+  [
+   "충청북",
+   "kim_ms",
+   -0.02
+  ],
+  [
+   "충청북",
+   "lee_js",
+   0.09
+  ],
+  [
+   "충청북",
+   "turnout",
+   2.14
+  ],
+  [
+   "강원",
+   "lee_jm",
+   0.04
+  ],
+  [
+   "강원",
+   "kim_ms",
+   -0.01
+  ],
+  [
+   "강원",
+   "lee_js",
+   -0.08
+  ],
+  [
+   "강원",
+   "turnout",
+   1.83
+  ],
+  [
+   "대전",
+   "lee_jm",
+   -0.01
+  ],
+  [
+   "대전",
+   "kim_ms",
+   -0.01
+  ],
+  [
+   "대전",
+   "lee_js",
+   0.07
+  ],
+  [
+   "대전",
+   "turnout",
+   0.68
+  ],
+  [
+   "광주",
+   "lee_jm",
+   0.03
+  ],
+  [
+   "광주",
+   "kim_ms",
+   1.02
+  ],
+  [
+   "광주",
+   "lee_js",
+   -1.15
+  ],
+  [
+   "광주",
+   "turnout",
+   0.0
+  ],
+  [
+   "울산",
+   "lee_jm",
+   -0.04
+  ],
+  [
+   "울산",
+   "kim_ms",
+   0.03
+  ],
+  [
+   "울산",
+   "lee_js",
+   0.31
+  ],
+  [
+   "울산",
+   "turnout",
+   -0.64
+  ],
+  [
+   "제주",
+   "lee_jm",
+   0.03
+  ],
+  [
+   "제주",
+   "kim_ms",
+   -0.8
+  ],
+  [
+   "제주",
+   "lee_js",
+   1.29
+  ],
+  [
+   "제주",
+   "turnout",
+   4.82
+  ],
+  [
+   "세종",
+   "lee_jm",
+   -4.33
+  ],
+  [
+   "세종",
+   "kim_ms",
+   6.25
+  ],
+  [
+   "세종",
+   "lee_js",
+   -1.74
+  ],
+  [
+   "세종",
+   "turnout",
+   0.16
+  ]
+ ],
+ "assumptions": [
+  "연령·성별 득표는 출구조사(표본 추정치)를 시도 개표 합계에 맞도록 조정한 값입니다.",
+  "연령대별 투표율은 선관위 표본조사(전체 선거인의 약 10%) 값이고, 나이와 성별을 함께 나눈 값은 두 표에 맞춰 계산했습니다.",
+  "시도마다 나이별 투표율 차이가 같다고 보았습니다. 시도별 전체 투표율은 개표 원본과 같습니다.",
+  "가상 한국인 자료는 19세부터라 18세 유권자가 빠져 있습니다.",
+  "학력은 지난 투표와 연결하지 않았습니다. 학력별 득표 자료가 들어오면 이어 붙일 수 있습니다."
+ ]
+}

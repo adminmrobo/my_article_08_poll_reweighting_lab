@@ -1,9 +1,9 @@
 {
- "title": "사후층화 표 v0",
+ "title": "사후층화 표 v1",
  "number": "01",
  "series": "여론조사 보정 연구실",
- "date": "2026-11-29",
- "version": "1.1",
+ "date": "2026-12-30",
+ "version": "1.2",
  "creator": [
   {
    "name": "안상선",

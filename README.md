@@ -15,7 +15,15 @@
 | `X1_poll_reweighting.html` | 해설 페이지 v2 — 보정법 다섯 단계 + 배경 문헌 + 가상 세계 설정·현실성 점검 + 프로그램 비교 결과 + 공표 점검표 (단일 HTML) |
 | `pollcal/` | 보정법 비교 프로그램 (Python). `python -m pollcal run` |
 | `results/results.json`, `results/benchmark.csv` | 프로그램 실행 결과 (7 시나리오 × 100번 × 방법 7). 해설 페이지가 이 파일을 그대로 싣는다 |
-| `frame_v0.html` | 사후층화 표 v0 결과 페이지 (임시판) |
+| `assembly_2028.html` | 총선 시나리오 — 20·30대 투표율이 오르고 늘어난 표가 야당으로 갈 때 254개 선거구와 비례 46석 (조건부 계산) |
+| `frame_v0.html` | 사후층화 표 v1 결과 페이지 (주소는 그대로, 외국어판은 아직 v0) |
+| `data/frame_v1_*.csv`, `data/frame_v1_checks.json` | 사후층화 표 v1과 검증 값 |
+| `data/persona/` | Nemotron-Personas-Korea 원자료 1,000,000행을 센 표 (시군구 252 × 성 × 나이, 시도 × 성 × 나이 × 학력) |
+| `data/assembly/` | 2024년 총선 선거구별 후보 득표, 선거구별 연령 인구, 2026년 12월 여론조사, 지도 경로 |
+| `results/assembly_districts.csv`, `results/assembly_scenario.json` | 총선 시나리오 결과 |
+| `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
+| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md` | 페르소나 검사 기록 |
+| `old/` | v0 페이지를 만들던 코드 |
 | `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020칸 |
 | `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816칸 |
 | `data/frame_v0_checks.json` | 맞춤 오차, 전국 재현값, 출구조사 대비, 시도별 출처 표시, 가정 |
@@ -23,7 +31,7 @@
 | `scripts/build_frame.py` | 사후층화 표 만들기 |
 | `scripts/region_2025.py` | 시도별 득표·투표율 (출처 표시 포함, 선관위 원본으로 교체 예정) |
 | `scripts/make_poststrat_frame.py` | 가상 한국인 원자료에서 정확한 표 만들기 (PC에서 실행) |
-| `scripts/make_frame_page.py`, `scripts/frame_page_template.html` | `frame_v0.html` 다시 만들기 |
+| `scripts/make_frame_page.py`, `scripts/make_assembly_page.py` | 두 결과 페이지 다시 만들기 (`scripts/page_common.py`를 함께 씀) |
 | `docs/IMG_X1_poll_reweighting.md` | 해설 페이지 이미지 제작 명세서 |
 | `docs/KG_00_registry_X1_additions.json` | 지식 그래프 등록부 추가분 |
 
@@ -60,18 +68,31 @@ python -m pollcal quick --out results_quick  # 반복 10회 점검
 - 비교하는 방법: 원시 평균, 사후층화, 레이킹(지난 투표), MRP(라플라스 근사 베이지안), XGBoost·LightGBM + 사후층화, 원래 working paper의 3단계 가중식(기준선).
 - 평가: 참값 대비 평균 오차·평균 제곱근 오차, 95% 구간 포함률, 유효 표본, 계산 시간(실행 환경 기록), 기여 분해, 선거 단위 교차검증, 공개 결과표 점검 예시.
 
-## 사후층화 표 다시 만들기
+## 사후층화 표 v1과 총선 시나리오 다시 만들기
+
+```bash
+pip install numpy
+python scripts/build_frame_v1.py
+python scripts/assembly_scenario.py        # 약 1분
+python scripts/persona_benefit_edu.py
+python scripts/make_frame_page.py && python scripts/make_assembly_page.py
+python kg/reapply.py
+```
+
+필요한 자료는 `data/`에 들어 있다. 원자료에서 다시 만들려면 `scripts/prep_*.py`를 쓴다. 총선 개표 원본은 공공데이터포털 [국회의원선거 개표결과](https://www.data.go.kr/data/15025527/fileData.do)이다.
+
+## 사후층화 표 v0 다시 만들기 (예전 판)
 
 ```bash
 git clone https://github.com/eopchang/nemotron-personas-korea-audit   # 변수 쌍별 집계표 사용
 pip install numpy
 python scripts/build_frame.py ../nemotron-personas-korea-audit
-python scripts/make_frame_page.py
 ```
 
 ## 주의
 
-- `frame_v0`은 임시판입니다. 가상 한국인 결합 분포는 변수 쌍별 집계표 6개로 근사했고, 시도별 득표 일부는 출구조사로 보충했습니다. 각 값의 출처는 `frame_v0.html`과 `data/frame_v0_checks.json`에 표시되어 있습니다.
+- 총선 시나리오는 조건을 정해 놓은 계산입니다. 여론조사나 당선 예측으로 인용하지 마세요.
+- 표 v0(`data/frame_v0_*`)은 임시판입니다. 가상 한국인 결합 분포는 변수 쌍별 집계표 6개로 근사했고, 시도별 득표 일부는 출구조사로 보충했습니다. 각 값의 출처는 `frame_v0.html`과 `data/frame_v0_checks.json`에 표시되어 있습니다.
 - 가상 한국인 데이터에는 정치 성향 변수가 없습니다. 지난 투표 층은 시도별 득표와 출구조사로 추정한 값입니다.
 - 이 표로 만든 수치를 실제 여론조사 결과처럼 공표하지 마세요.
 
