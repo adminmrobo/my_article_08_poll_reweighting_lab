@@ -11,6 +11,7 @@ KO = "공공누리 제1유형(출처표시)"; I = {
 "map/2024_22_Elec_simplify.json": ("제22대 선거구 경계", "https://github.com/OhmyNews/2024_22_elec_map", "자유 이용 (오마이뉴스)", "GitHub", "지도"),
 "compiled/dong_to_district2024.csv": ("읍면동과 선거구 대응", "https://github.com/weidkadf/elected28 data/dong_panel.csv", "명시 없음", "필요한 항목만 발췌", "선거구 연령 구성"),
 "compiled/district_two_party_2024_2026.csv": ("선거구별 양당 득표 비율", "https://github.com/weidkadf/elected28 data/district_panel.csv", "명시 없음", "필요한 항목만 발췌", "선거구별 흔들림 크기"),
+"compiled/nec2020_sigungu_votes.csv": ("제21대 총선 선거구·시군구별 후보 득표", "https://www.data.go.kr/data/15025527/fileData.do", KO, "GitHub weidkadf/elected28 의 투표구별 정리본(data/history_2020/ward_units_2020.json)을 시군구로 합산", "과거 선거 시험"),
 "compiled/party_support_202612.csv": ("2026년 12월 정당 지지도 21건", "중앙선거여론조사심의위원회 등록 자료", "명시 없음", "elected28 정리본에서 발췌", "12월 여론 출발점"),
 "web/web_values.csv": ("기사·통계 화면에서 옮긴 값", "행마다 주소를 적음", "수치 인용", "웹 페이지에서 옮김", "투표율, 출구조사, 비례 득표")}
 rows = []

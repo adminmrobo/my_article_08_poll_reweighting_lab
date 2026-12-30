@@ -1,6 +1,7 @@
 ﻿파일,내용,출처,이용 조건,받은 경로,쓰인 곳,바이트,줄 수,받은 날,sha256
 data/raw/compiled/district_two_party_2024_2026.csv,선거구별 양당 득표 비율,https://github.com/weidkadf/elected28 data/district_panel.csv,명시 없음,필요한 항목만 발췌,선거구별 흔들림 크기,12468,255,2026-12-30,364ac0ba89d71b710aca80ecf5c35faa1d08b99b1b471f91b4fda9df05e36687
 data/raw/compiled/dong_to_district2024.csv,읍면동과 선거구 대응,https://github.com/weidkadf/elected28 data/dong_panel.csv,명시 없음,필요한 항목만 발췌,선거구 연령 구성,231047,4034,2026-12-30,900c3fa5a99ab86783e05b8ab685a16fcd3f6c287aa8d35f4ff574aea3566de0
+data/raw/compiled/nec2020_sigungu_votes.csv,제21대 총선 선거구·시군구별 후보 득표,https://www.data.go.kr/data/15025527/fileData.do,공공누리 제1유형(출처표시),GitHub weidkadf/elected28 의 투표구별 정리본(data/history_2020/ward_units_2020.json)을 시군구로 합산,과거 선거 시험,126211,1405,2026-12-30,dfc274dbb114aa7d5e629cda4d533ac6fd9897ffb1cfdaee09b7249b8fec74db
 data/raw/compiled/party_support_202612.csv,2026년 12월 정당 지지도 21건,중앙선거여론조사심의위원회 등록 자료,명시 없음,elected28 정리본에서 발췌,12월 여론 출발점,2788,22,2026-12-30,fd38fd91a17087356e827d886a765b576aaa55afdbdf0f49baab95d0e45f4902
 data/raw/kosis/kosis_age5_dong_2019.csv,읍면동·5세별 주민등록인구 2019년 말,행정안전부 (KOSIS),출처표시,GitHub neff3927-cpu/election-analysis 사본,2028년 인구 추정,5902502,84087,2026-12-30,16237f97a4c4aaf402a277ad0548736050cc823572835c7d0dfff4b131f28ae6
 data/raw/kosis/kosis_age5_dong_2023.csv,읍면동·5세별 주민등록인구 2023년 말,행정안전부 (KOSIS),출처표시,GitHub neff3927-cpu/election-analysis 사본,선거구 연령 구성,5969654,85099,2026-12-30,a0e5d1dd06de530dd510505230b93f1045470ff742b060a74a0b4e584e4b284b
