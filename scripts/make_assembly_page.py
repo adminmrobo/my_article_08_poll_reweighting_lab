@@ -29,6 +29,10 @@ gap = d[3]-d[5]; need = 100*gap/(d[8]*(d[9]+d[10]))
 npoll = len(P["national_polls"]); m = P["national_mean"]
 pollrows = "".join(f'<tr><td>{x[0]}</td><td>{x[2][5:]}~{x[3][5:]}</td><td>{x[4]}</td><td class="n">{x[5]:,}</td><td class="n">{x[6]}</td><td class="n">{x[7]}</td><td class="n">{x[8]}</td><td class="n">{x[9]}</td><td class="n">{x[11]}</td><td class="n">{x[12]}</td></tr>' for x in sorted(P["national_polls"], key=lambda x: x[3], reverse=True))
 ypoll = "".join(f'<tr><td>{k}</td>'+"".join(f'<td class="n">{v[a][0]} : {v[a][1]}</td>' for a in ("20대", "30대"))+f'<td class="n">{100*sum(v[a][1]/(sum(v[a])) for a in v)/2:.0f}%</td></tr>' for k, v in P["young"].items())
+H = J["results_pop2028"]; DG = J["demography"]; GD = J["gender20"]; PC = lambda k: f'{dem(R[k])} : {ppp(R[k])}</td><td class="n">{dem(H[k])} : {ppp(H[k])}'
+poprows = "".join(f'<tr><td>{x if x!="없음" else "상승 없음"}</td><td class="n">{PC(f"{G24}|{x}|{ALL}")}</td><td class="n">{PC(f"{GP}|{x}|{ALL}")}</td></tr>' for x in DN)
+gr = lambda s, u, k: GD["rows"][f"{s}|{u}|{k}"]
+genrows = "".join(f'<tr><td>{k}</td><td class="n">{gr(G24,20,k)["added"]/1e4:.0f}만</td><td class="n">{"야당" if gr(G24,20,k)["net_opp"]>0 else "여당"} +{abs(gr(G24,20,k)["net_opp"])/1e4:.1f}만</td><td class="n">{gr(G24,20,k)["dem"]} : {gr(G24,20,k)["ppp"]}</td><td class="n">{gr(GP,20,k)["dem"]} : {gr(GP,20,k)["ppp"]}</td></tr>' for k in ("20대 남성만", "20대 여성만", "남녀 똑같이"))
 maps = json.loads((ROOT/"data/assembly/map_paths.json").read_text())
 CR = R[f"12월 여론·전화면접만|없음|{ALL}"]; AR = R[f"12월 여론·ARS만|없음|{ALL}"]
 data = dict(D=DS, M=maps, S=J["swing_logit"], lam=lam, sp=J["pr_split"], pr=J["pr2024"], prv=J["pr_valid"], b24=J["two_bloc_2024"])
@@ -49,7 +53,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <p>2026년 12월 대학가 시국선언이 이어지는 상황을 두고, 다음 국회의원 선거(2028년 4월 예정)에서 20·30대 투표율이 오르면 의석이 얼마나 움직이는지 계산했습니다. 254개 선거구마다 2024년 개표 결과 위에 늘어난 표를 얹는 방식입니다. 지금 야당은 국민의힘과 개혁신당이므로, 늘어난 표는 그 선거구의 야당 1위 후보에게 더했습니다.</p>
 <div class="scope"><b>읽기 전에.</b> "만약 이렇다면"을 계산한 결과입니다. 여론조사가 아니고 당선 예측도 아닙니다. 2028년의 후보, 선거구 경계, 여론은 아직 정해지지 않았습니다.</div>
 <div class="three"><ol>
-<li><b>2024년 득표에서 투표율만 바뀌면</b> 20·30대 투표율이 10%p 오르고 늘어난 표가 전부 야당으로 가도 지역구 1당은 민주당입니다({dem(g(G24,DN[1]))} : {ppp(g(G24,DN[1]))}). {x_major}%p가 올라야 국민의힘이 지역구 과반에 닿습니다.</li>
+<li><b>2024년 득표에서 투표율만 바뀌면</b> 20·30대 투표율이 10%p 오르고 늘어난 표가 전부 야당으로 가도 지역구 1당은 민주당입니다({dem(g(G24,DN[1]))} : {ppp(g(G24,DN[1]))}). {x_major}%p(2028년 인구로는 {J['demography']['majority_rise']['pop2028']}%p)가 올라야 국민의힘이 지역구 과반에 닿습니다.</li>
 <li><b>12월 여론조사까지 반영하면</b> 투표율이 오르기 전부터 국민의힘이 앞섭니다({dem(g(GP,"없음"))} : {ppp(g(GP,"없음"))}). 투표율 10%p 상승은 그 차이를 {dem(g(GP,DN[1]))} : {ppp(g(GP,DN[1]))}으로 벌립니다.</li>
 <li><b>비례대표는 거의 움직이지 않습니다.</b> 전국 득표율로 나누기 때문에, 가장 크게 오른 경우에도 국민의힘이 {g(G24,"없음")["pr"]["국민의힘"]}석에서 {g(G24,DN[2])["pr"]["국민의힘"]}석이 되는 정도입니다.</li></ol></div>
 <div class="links"><a href="results/assembly_districts.csv">선거구별 결과 CSV</a><a href="results/assembly_scenario.json">전체 결과 JSON</a><a href="frame_v0.html">사후층화 표</a><a href="process.html">연구 절차 흐름도</a><a href="X1_poll_reweighting.html">여론조사 보정 해설</a></div>
@@ -59,7 +63,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <p>출발점을 고르고 막대를 움직이면 의석과 지도가 바로 바뀝니다. 검은 테두리는 2024년과 당선 정당이 달라진 선거구입니다.</p>
 <div class="lab"><div class="chips" role="group" aria-label="출발점"><button class="chip" data-s="0" aria-pressed="true">2024년 득표에서 출발</button><button class="chip" data-s="1" aria-pressed="false">2026년 12월 여론에서 출발</button></div>
 <div class="chips" role="group" aria-label="투표율 상승 예시"><button class="chip" data-p="0,0">상승 없음</button><button class="chip" data-p="6.3,2">2020년 총선 수준</button><button class="chip" data-p="10,10">+10%p</button><button class="chip" data-p="22.1,19.9">2025년 대선 수준</button></div>
-<div class="chips" role="group" aria-label="연령 구성 자료"><button class="chip" data-g="0" aria-pressed="true">연령 구성: 주민등록 인구</button><button class="chip" data-g="1" aria-pressed="false">연령 구성: NVIDIA 가상 한국인</button></div>
+<div class="chips" role="group" aria-label="연령 구성 자료"><button class="chip" data-g="0" aria-pressed="true">주민등록 인구 (2023년 말)</button><button class="chip" data-g="1" aria-pressed="false">NVIDIA 가상 한국인</button><button class="chip" data-g="2" aria-pressed="false">2028년 4월 추정 인구</button></div>
 <div class="ctl"><label>20대 이하 투표율 상승<output id="o20"></output><input type="range" id="d20" min="0" max="30" step="0.1" value="10"></label><label>30대 투표율 상승<output id="o30"></output><input type="range" id="d30" min="0" max="30" step="0.1" value="10"></label><label>늘어난 표 중 야당 몫<output id="ol"></output><input type="range" id="lam" min="50" max="100" step="1" value="100"></label></div>
 <p class="sum" id="sum" aria-live="polite"></p>
 <div class="seat"><div class="mid">과반 151</div><div class="bar" id="seat"></div></div><div class="legend" id="leg"></div>
@@ -96,9 +100,16 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <p>국민의힘과 민주당이 2024년처럼 비례용 정당을 따로 낸다고 보았습니다. 따로 내지 않으면 지역구를 많이 얻은 정당의 비례 의석이 크게 줄어듭니다. 국회가 선거법을 고치면 이 표는 다시 계산해야 합니다.</p>
 </div></section>
 {benefit_html()}
+<section id="who"><div class="wrap"><h2>누가 더 나오느냐에 따라 달라집니다</h2>
+<h3>2028년에는 20·30대가 줄어듭니다</h3>
+<p>위 계산은 2023년 말 인구로 했습니다. 선거가 열리는 2028년 4월까지 나이를 옮기면 유권자 가운데 20·30대는 {DG['share2030_2023']}%에서 {DG['share2030_2028']}%로 줄어듭니다. 투표율이 똑같이 10%p 올라도 늘어나는 표는 {abs(DG['added_change_pct'][f"{G24}|{DN[1]}|{ALL}"]):.0f}% 적습니다. 2024년 득표에서 출발할 때 국민의힘이 지역구 과반에 닿는 데 필요한 상승 폭도 {DG['majority_rise']['pop2023']}%p에서 {DG['majority_rise']['pop2028']}%p로 커집니다.</p>
+<div class="tw"><table><caption>늘어난 표가 전부 야당으로 갈 때, 지역구 민주 : 국힘</caption><thead><tr><th rowspan="2">20·30대 투표율</th><th class="n" colspan="2">2024년 득표에서 출발</th><th class="n" colspan="2">12월 여론에서 출발</th></tr><tr><th class="n">2023년 인구</th><th class="n">2028년 인구</th><th class="n">2023년 인구</th><th class="n">2028년 인구</th></tr></thead><tbody>{poprows}</tbody></table></div>
+<h3>20대 남성과 여성은 방향이 다릅니다</h3>
+<p>한국갤럽 12월 조사에서 20대 남성은 국민의힘 39%, 민주당 15%였고 20대 여성은 민주당 25%, 국민의힘 20%였습니다. 이 비율대로 늘어난 표를 나누면 야당 몫은 남성 {GD['opp_share_m']*100:.0f}%, 여성 {GD['opp_share_f']*100:.0f}%입니다. 20대 투표율만 20%p 올려 보았습니다.</p>
+<div class="tw"><table><thead><tr><th>투표율이 오른 쪽</th><th class="n">늘어난 표</th><th class="n">표 차이로 남는 몫</th><th class="n">2024년 득표에서<br>민주 : 국힘</th><th class="n">12월 여론에서<br>민주 : 국힘</th></tr></thead><tbody>{genrows}</tbody></table></div>
+<p>남성만 더 나오면 야당에, 여성만 더 나오면 여당에 조금 유리합니다. 20%p라는 큰 폭인데도 움직이는 의석이 몇 석에 그치는 까닭은 늘어난 표가 양쪽으로 나뉘어 서로 지우기 때문입니다. 지지 정당이 없다는 20대가 40%를 넘으므로 실제 투표에서는 비율이 달라질 수 있습니다.</p>
+</div></section>
 <section id="limit"><div class="wrap"><h2>어디까지 믿을 수 있나</h2><ul>
-<li><b>인구가 바뀝니다.</b> 20·30대 비율은 2023년 {J['demography']['share2030_2023']}%에서 2028년 약 {J['demography']['share2030_2028']}%로 줄어듭니다. 같은 폭으로 투표율이 올라도 늘어나는 표는 이 계산보다 10%쯤 적습니다.</li>
-<li><b>20·30대는 한 덩어리가 아닙니다.</b> 한국갤럽 12월 조사에서 20대 남성은 국민의힘 39%, 민주당 15%였지만 20대 여성은 민주당 25%, 국민의힘 20%였습니다. 누가 더 투표하러 나오느냐에 따라 결과가 반대로 갈 수 있습니다.</li>
 <li><b>시국선언도 한 방향이 아닙니다.</b> 12월 시국선언은 대부분 대법원장 탄핵소추를 비판하는 내용이지만, 탄핵에 찬성하는 대학생 선언도 있었습니다. 투표율이 실제로 오를지는 아직 근거가 없습니다.</li>
 <li><b>정당 지지도는 득표가 아닙니다.</b> 12월 여론 출발점은 정당 지지도의 변화를 모든 선거구에 똑같이 적용했습니다. 지지 정당이 없다는 응답({m['all']['무당층']:.0f}%)은 뺐습니다.</li>
 <li><b>모든 선거구에서 상승 폭이 같다고 보았습니다.</b> 대학가와 농촌의 차이는 들어 있지 않습니다.</li>
@@ -111,7 +122,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <footer><div class="wrap"><h3>자료와 출처</h3><ul>
 <li>2024년 총선 개표: 중앙선거관리위원회 <a href="https://www.data.go.kr/data/15025527/fileData.do">국회의원선거 개표결과</a> (공공데이터포털, 126,901행을 선거구로 합산)</li>
 <li>투표율: <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=426801&amp;idx_cd=4268&amp;freq=U&amp;period=N">국가지표체계 선거별 투표율</a>, <a href="https://www.segye.com/newsView/20240930516275">세계일보 2024-09-30</a></li>
-<li>선거구 연령: 행정안전부 주민등록 인구(KOSIS, 2023년 읍면동·5세별)를 제22대 선거구 구역으로 합산</li>
+<li>선거구 연령: 행정안전부 주민등록 인구(KOSIS, 2023년 말 읍면동·5세별)를 제22대 선거구 구역으로 합산. 2028년 인구는 2019년 말과 2023년 말을 비교해 나이대별로 남은 비율을 구한 뒤 옮긴 추정치이며, 선거구 사이의 이사는 반영하지 않음</li>
 <li>비례 득표: <a href="https://ko.wikipedia.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%A0%9C22%EB%8C%80_%EA%B5%AD%ED%9A%8C%EC%9D%98%EC%9B%90_%EC%84%A0%EA%B1%B0">위키백과 제22대 총선</a>, 연령별 출구조사: <a href="https://www.hankyung.com/article/202404112706i">한국경제 2024-04-11</a>, <a href="https://www.polinews.co.kr/news/articleView.html?idxno=643704">폴리뉴스</a></li>
 <li>3% 조항 위헌: <a href="https://www.mt.co.kr/society/2026/01/29/2026012915504032527">머니투데이 2026-01-29</a></li>
 <li>여론조사: 중앙선거여론조사심의위원회 등록 자료(<a href="https://github.com/weidkadf/elected28">elected28</a> 정리본), <a href="https://www.imaeil.com/page/view/2026122500015285157">한국갤럽 12월(매일신문)</a>, <a href="https://www.imaeil.com/page/view/2026122800111842146">성별(매일신문)</a>, <a href="https://www.newspim.com/news/view/20261228000080">리얼미터(뉴스핌)</a>, <a href="https://www.huffingtonpost.kr/article/263191">KSOI(허프포스트)</a></li>
@@ -133,7 +144,7 @@ function pr(A,l,s){var v={};for(var k in X.pr)v[k]=X.pr[k];var d=v['민주당']+
  var oR=X.sp.opp_reform,rJ=X.sp.ruling_jk;v['개혁신당']+=A*l*oR;v['국민의힘']+=A*l*(1-oR);v['조국혁신당']+=A*(1-l)*rJ;v['민주당']+=A*(1-l)*(1-rJ);
  var T=X.prv+A,q=0,s2={},L=0,lk={},raw={},out={},sm=0;for(k in v){s2[k]=v[k]/T;q+=s2[k]}for(k in s2){s2[k]/=q;lk[k]=Math.max(0,Math.round((300*s2[k]-(k==='개혁신당'?1:0))/2));L+=lk[k]}
  for(k in s2){raw[k]=46*lk[k]/L;out[k]=Math.floor(raw[k]);sm+=out[k]}Object.keys(raw).sort(function(a,b){return(raw[b]-out[b])-(raw[a]-out[a])}).slice(0,46-sm).forEach(function(k){out[k]++});return out}
-function calc(){var s=st.s?X.S.all:0,l=st.l/100,A=0,R=[],seat={},fl=0;D.forEach(function(d,i){var b=start(d,s),y=d[8]*d[st.g?12:9],z=d[8]*d[st.g?13:10],a=y*st.a/100+z*st.b/100,r=b[0]+(1-l)*a,o=b[1]+l*a,w=win(r,o,d[7]);A+=a;if(w!==W0[i])fl++;
+function calc(){var s=st.s?X.S.all:0,l=st.l/100,A=0,R=[],seat={},fl=0;D.forEach(function(d,i){var b=start(d,s),y=d[8]*d[[9,12,14][st.g]],z=d[8]*d[[10,13,15][st.g]],a=y*st.a/100+z*st.b/100,r=b[0]+(1-l)*a,o=b[1]+l*a,w=win(r,o,d[7]);A+=a;if(w!==W0[i])fl++;
   var pt=[d[2],d[4],d[6]][w];seat[pt]=(seat[pt]||0)+1;R.push({r:r,o:o,a:a,w:w,b:b,pt:pt,need:l>.5?100*(b[0]-b[1])/((y+z)*(2*l-1)):null})});return{A:A,R:R,seat:seat,pr:pr(A,l,s),fl:fl}}
 window.__calc=function(s,a,b,l,g){var k=[st.s,st.a,st.b,st.l];st.g=g||0;st.s=s;st.a=a;st.b=b;st.l=l;var c=calc();st.s=k[0];st.a=k[1];st.b=k[2];st.l=k[3];st.g=0;return{seat:c.seat,pr:c.pr,A:c.A,fl:c.fl}};
 var E=D.reduce(function(z,d){return z+d[8]},0),TV=D.reduce(function(z,d){return z+d[11]},0),NS='http://www.w3.org/2000/svg',PA=[[],[]];
@@ -141,7 +152,7 @@ var E=D.reduce(function(z,d){return z+d[8]},0),TV=D.reduce(function(z,d){return 
 function info(c){var i=st.sel;if(i<0)return;var d=D[i],x=c.R[i],m=x.o-x.r;$('info').innerHTML='<b>'+nm(d)+'</b><br>'+(st.s?'12월 여론 출발':'2024년')+': '+d[2]+' '+fm(x.b[0])+' · '+d[4]+' '+fm(x.b[1])+'<br>늘어난 표 '+fm(x.a)+' → '+d[2]+' '+fm(x.r)+' · '+d[4]+' '+fm(x.o)+(x.w===2?' · '+d[6]+' '+fm(d[7]):'')+'<br>'+(x.w===2?d[6]+' 1위':(m>0?d[4]:d[2])+' '+fm(Math.abs(m))+'표 앞섬')+(x.w!==W0[i]?' <b>(2024년과 달라짐)</b>':'')}
 function table(c){var sd=$('sd').value,q=$('q').value.replace(/\s/g,''),only=$('only').checked,L=[];D.forEach(function(d,i){if(sd&&d[0]!==sd)return;if(q&&nm(d).replace(/\s/g,'').indexOf(q)<0)return;if(only&&c.R[i].w===W0[i])return;L.push(i)});
  L.sort(function(a,b){return Math.abs(c.R[a].o-c.R[a].r)-Math.abs(c.R[b].o-c.R[b].r)});$('cnt').textContent=L.length+'곳, 계산 결과 표 차이가 작은 순서';var S=st.all?L:L.slice(0,25);$('more').hidden=st.all||L.length<=25;
- $('tb').innerHTML='<thead><tr><th>선거구</th><th class="n">출발점 표 차이</th><th class="n">20·30대 비율</th><th class="n">늘어난 표</th><th>계산 결과</th><th class="n">뒤집히는 상승 폭</th></tr></thead><tbody>'+S.map(function(i){var d=D[i],x=c.R[i],g=x.b[0]-x.b[1],m=x.o-x.r;return'<tr><td>'+nm(d)+'</td><td class="n">'+(g>0?d[2].replace('더불어',''):d[4])+' +'+fm(Math.abs(g))+'</td><td class="n">'+((d[st.g?12:9]+d[st.g?13:10])*100).toFixed(1)+'%</td><td class="n">'+fm(x.a)+'</td><td><b style="color:'+(COL[x.pt]||'#4a5263')+'">'+x.pt+'</b>'+(x.w===2?'':' +'+fm(Math.abs(m)))+(x.w!==W0[i]?' · 달라짐':'')+'</td><td class="n">'+(g<=0?'이미 야당 우세':x.need===null?'뒤집히지 않음':x.need>45?'45%p 넘음':x.need.toFixed(1)+'%p')+'</td></tr>'}).join('')+'</tbody>'}
+ $('tb').innerHTML='<thead><tr><th>선거구</th><th class="n">출발점 표 차이</th><th class="n">20·30대 비율</th><th class="n">늘어난 표</th><th>계산 결과</th><th class="n">뒤집히는 상승 폭</th></tr></thead><tbody>'+S.map(function(i){var d=D[i],x=c.R[i],g=x.b[0]-x.b[1],m=x.o-x.r;return'<tr><td>'+nm(d)+'</td><td class="n">'+(g>0?d[2].replace('더불어',''):d[4])+' +'+fm(Math.abs(g))+'</td><td class="n">'+((d[[9,12,14][st.g]]+d[[10,13,15][st.g]])*100).toFixed(1)+'%</td><td class="n">'+fm(x.a)+'</td><td><b style="color:'+(COL[x.pt]||'#4a5263')+'">'+x.pt+'</b>'+(x.w===2?'':' +'+fm(Math.abs(m)))+(x.w!==W0[i]?' · 달라짐':'')+'</td><td class="n">'+(g<=0?'이미 야당 우세':x.need===null?'뒤집히지 않음':x.need>45?'45%p 넘음':x.need.toFixed(1)+'%p')+'</td></tr>'}).join('')+'</tbody>'}
 function draw(){var c=calc();$('o20').textContent='+'+st.a.toFixed(1)+'%p';$('o30').textContent='+'+st.b.toFixed(1)+'%p';$('ol').textContent=st.l+'%';$('d20').value=st.a;$('d30').value=st.b;$('lam').value=st.l;
  var T={};for(var k in c.seat){var n=k==='더불어민주당'?'민주당':k;T[n]=(T[n]||0)+c.seat[k]}var dd=T['민주당']||0,pp=T['국민의힘']||0;for(k in c.pr)T[k]=(T[k]||0)+c.pr[k];
  var o=['민주당','조국혁신당'],mid=Object.keys(T).filter(function(k){return['민주당','조국혁신당','개혁신당','국민의힘'].indexOf(k)<0&&T[k]>0}),et=mid.reduce(function(z,k){return z+T[k]},0);

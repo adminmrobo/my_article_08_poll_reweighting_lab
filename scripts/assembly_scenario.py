@@ -146,10 +146,35 @@ split = np.array([len({kk for kk in keys if kk[0] == k[0] and {p[0] for p in par
 e = np.abs(S_sgg[:, :2].sum(1)-y); ben["가상 한국인 시군구(252)"]["mae_whole_pp"] = round(100*e[~split].mean(), 2); ben["가상 한국인 시군구(252)"]["mae_split_pp"] = round(100*e[split].mean(), 2); ben["n_split"] = int(split.sum())
 ben["official_range_pp"] = [round(100*y.min(), 1), round(100*y.max(), 1)]; ben["official_mean_pp"] = round(100*y.mean(), 1)
 
-# ── 6. 2028년 인구로 옮기면: 2023년 나이를 5.25세 더해 어림 ─────────
-K = POLL["kosis2023_age5"]; g = lambda a: K[str(a)]
-in18_39 = .45*g(10)+g(15)+g(20)+g(25)+g(30)*.95; ad = .45*g(10)+sum(K[str(a)] for a in range(15, 105, 5))*.985
-dem = dict(share2030_2023=round(100*(off_tot := sum(off.values()))[:2].sum()/off_tot.sum(), 1), share2030_2028=round(100*in18_39/ad, 1))
+# ── 6. 2028년 4월 인구로 옮기기 ─────────────────────
+# 주민등록 인구는 2023년 12월 31일 기준이라 선거일까지 4.28년이 흐른다. 2019년 말 → 2023년 말(4년)에 각 나이대가
+# 얼마나 남았는지(사망·이동 포함, 전국 비율)를 구해 선거구마다 똑같이 적용한다.
+G5 = list(range(10, 105, 5)); P23 = {int(k): v for k, v in POLL["kosis2023_age5"].items()}; P19 = {int(k): v for k, v in POLL["kosis2019_age5"].items()}
+keep = {g: P23[g]/(.8*P19[g-5]+.2*P19[g]) for g in range(15, 105, 5)}; yr = 4.28
+def to2028(v):                                             # v: {5세 구간: 인구}
+    w = yr/5; return {g: keep[g]**(yr/4)*(w*v[g-5]+(1-w)*v[g]) for g in range(15, 105, 5)}
+def grp(v): return np.array([.4*v[15]+v[20]+v[25], v[30]+v[35], sum(v[g] for g in range(40, 105, 5))])
+A5 = {(r["sido"], r["district"]): {g: float(r[f"{g}-{g+4}" if g < 100 else "100+"]) for g in G5} for r in rd(D/"assembly/constituency_age5_2023.csv")}
+g23 = np.array([grp(A5[k]) for k in keys]); g28 = np.array([grp(to2028(A5[k])) for k in keys])
+S28 = np.zeros((n, 6)); S28[:, 0] = g28[:, 0]/g23.sum(1); S28[:, 1] = g28[:, 1]/g23.sum(1)      # 분모를 2023년 성인으로 두어 E와 바로 곱한다
+P28 = {f"{a}|{b}|{c}": scen(s, d, l, S=S28, mc=False)[0] for a, s in STARTS.items() for b, d in DELTA.items() for c, l in LAM.items() if not (b == "없음" and c != "전부 야당")}
+dem = dict(base="2023-12-31", share2030_2023=round(100*float(g23[:, :2].sum()/g23.sum()), 1), share2030_2028=round(100*float(g28[:, :2].sum()/g28.sum()), 1), adults_change_pct=round(100*float(g28.sum()/g23.sum()-1), 1),
+           added_change_pct={k: round(100*(P28[k]["added"]/RES[k]["added"]-1), 1) for k in RES if RES[k]["added"] and k.startswith("2024") and "전부" in k})
+
+def major(S, l=1.0):
+    for x in range(0, 31):
+        if party_seats(winner(*run(S, x/100, x/100, l)[:2])).get("국민의힘", 0) >= 128: return x
+dem["majority_rise"] = dict(pop2023=major(S_off), pop2028=major(S28))
+# ── 6-2. 20대 남녀 가운데 누가 더 나오느냐 ─────────────────
+sx = collections.defaultdict(lambda: np.zeros(3))
+for r in rd(D/"assembly/constituency_age_kosis2023.csv"): sx[(r["sido"], r["district"])] += np.array([float(r["남_18-29"]), float(r["여_18-29"]), sum(float(r[a]) for a in A12)])
+SX = np.array([sx[k][:2]/sx[k][2] for k in keys]); YS = POLL["young_sex"]; lm, lf = (YS[k][1]/sum(YS[k]) for k in ("20남", "20여")); GEN = {}
+for a in ("2024년 득표", "2026년 12월 여론"):
+    r0, o0 = shift(STARTS[a])
+    for up in (.10, .20):
+        for nm, m, w_ in (("20대 남성만", up, 0), ("20대 여성만", 0, up), ("남녀 똑같이", up, up)):
+            Am, Af = E*SX[:, 0]*m, E*SX[:, 1]*w_; w = winner(r0+(1-lm)*Am+(1-lf)*Af, o0+lm*Am+lf*Af); ps = party_seats(w)
+            GEN[f"{a}|{int(up*100)}|{nm}"] = dict(added=int((Am+Af).sum()), net_opp=int(((2*lm-1)*Am+(2*lf-1)*Af).sum()), dem=ps.get("더불어민주당", 0), ppp=ps.get("국민의힘", 0))
 
 # ── 7. 선거구 표 ─────────────────────────────
 rows = []; JD = []
@@ -159,13 +184,13 @@ for i, k in enumerate(keys):
     f = [int(WIN[("2024년 득표", d, c)][i]) for d in list(DELTA)[1:] for c in LAM]; f2 = [int(WIN[("2026년 12월 여론", "없음", "전부 야당")][i])]+[int(WIN[("2026년 12월 여론", d, c)][i]) for d in list(DELTA)[1:] for c in LAM]
     rows.append([*k, lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(100*T[i]/E[i], 1), round(100*S_off[i, 0], 1), round(100*S_off[i, 1], 1), round(100*S_sgg[i, :2].sum(), 1),
                  round(need(1.0), 1), round(need(LAM["여론조사 비율"]), 1), round(100*mb/(E[i]*s30), 1)]+f+f2)
-    JD.append([k[0], k[1], lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(float(S_off[i, 0]), 4), round(float(S_off[i, 1]), 4), int(T[i]), round(float(S_sgg[i, 0]), 4), round(float(S_sgg[i, 1]), 4)])
+    JD.append([k[0], k[1], lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(float(S_off[i, 0]), 4), round(float(S_off[i, 1]), 4), int(T[i]), round(float(S_sgg[i, 0]), 4), round(float(S_sgg[i, 1]), 4), round(float(S28[i, 0]), 4), round(float(S28[i, 1]), 4)])
 with open(R/"assembly_districts.csv", "w", newline="", encoding="utf-8-sig") as fo:
     w = csv.writer(fo); h = [f"{d}·{c}" for d in list(DELTA)[1:] for c in LAM]
     w.writerow(["시도","선거구","여당 쪽 후보 정당","여당 쪽 득표","야당 후보 정당","야당 득표","제3 정당","제3 득표","선거인수","2024 투표율","18-29세 비율(공식)","30대 비율(공식)","20·30대 비율(가상 한국인)","2024 기준 뒤집히는 상승 폭 %p(전부 야당)","같음(여론조사 비율)","12월 여론 기준 뒤집히는 상승 폭 %p(전부 야당)"]+["2024 출발 "+x for x in h]+["12월 여론 출발 상승 없음"]+["12월 여론 출발 "+x for x in h]); w.writerows(rows)
 out = dict(version="assembly v1 (2026-12-30)", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lambda_=LAM, delta=DELTA, swing_logit={k: round(v, 4) for k, v in sw.items()}, two_bloc_2024=round(100*b24, 2),
-           sigma_district=SIG, pr_split=dict(opp_reform=round(oR, 3), ruling_jk=round(rJ, 3)), pr2024=PR24, pr_valid=PRV, polls=POLL, results=RES, results_persona=PER, curve=CUR, persona_benefit=ben, demography=dem, districts=JD,
+           sigma_district=SIG, pr_split=dict(opp_reform=round(oR, 3), ruling_jk=round(rJ, 3)), pr2024=PR24, pr_valid=PRV, polls=POLL, results=RES, results_persona=PER, results_pop2028=P28, gender20=dict(opp_share_m=round(lm, 3), opp_share_f=round(lf, 3), rows=GEN), curve=CUR, persona_benefit=ben, demography=dem, districts=JD,
            pr_with_threshold={k: pr(RES[k]["added"], LAM[k.split("|")[2]], STARTS[k.split("|")[0]], .03)[0] for k in RES})
 R.joinpath("assembly_scenario.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 for k, v in RES.items(): print(k, v["turnout"], v["added"], v["district"], v["pr"], "뒤집힘", v["flips"], v.get("opp_p10_50_90"), v.get("rul_p10_50_90"))
-print(json.dumps(ben, ensure_ascii=False, indent=1)); print(dem, sw, round(b24, 4), oR, rJ)
+print(json.dumps(ben, ensure_ascii=False, indent=1)); print(dem, GEN, sw, round(b24, 4), oR, rJ)

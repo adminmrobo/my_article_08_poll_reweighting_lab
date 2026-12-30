@@ -1,5 +1,5 @@
 """행정안전부 주민등록 5세별 인구(읍면동, 2023년)를 제22대 선거구 254곳에 붙인다 → cons_age.json
-사용: python scripts/prep_constituency_age.py <kosis_2023.csv> <dong_panel.csv> <nec_2024.csv> <출력 cons_age.json>
+사용: python scripts/prep_constituency_age.py <kosis_2023.csv> <dong_panel.csv> <nec_2024.csv> <출력 cons_age.json> [출력 constituency_age5_2023.csv]
   kosis_2023.csv  KOSIS 행정구역(읍면동)별/5세별 주민등록인구 (CP949)
   dong_panel.csv  읍면동 → 제22대 선거구 대응표 (github.com/weidkadf/elected28 data/dong_panel.csv)
 이름이 맞지 않은 읍면동 45곳은 개표 자료와 시군구로 채웠고, 두 선거구에 걸친 7곳은 인구를 반씩 나눴다."""
@@ -87,3 +87,11 @@ print('nat adult',sum(sum(P0[g])*(0.4 if g==15 else 1) for g in P0 if g>=15))
 print({g:sum(P0[g]) for g in P0})
 json.dump({'cons':[[t[0],t[1],{k:[round(x,1) for x in v] for k,v in d.items()}] for t,d in sorted(out.items())],'names':{k:v for k,v in nm.items() if len(k)<=5}},open(sys.argv[4],'w'),ensure_ascii=False)
 print(len(out), sum(sum(v) for d in out.values() for v in d.values()))
+if len(sys.argv) > 5:                       # 2028년 인구 추정용: 선거구 × 5세 구간(남녀 합)
+    G5 = list(range(10, 105, 5)); a5 = collections.defaultdict(lambda: [0.0]*len(G5))
+    for c in pop:
+        if len(c) != 10: continue
+        for t, r in ([(res[c], 1.0)] if c in res else [(x, 1/len(half[c])) for x in half[c]]):
+            for j, g in enumerate(G5): a5[t][j] += sum(pop[c].get(g, [0, 0]))*r
+    with open(sys.argv[5], "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f); w.writerow(["sido", "district"]+[f"{g}-{g+4}" if g < 100 else "100+" for g in G5]); w.writerows([[*t, *[round(x, 1) for x in v]] for t, v in sorted(a5.items())])

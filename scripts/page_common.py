@@ -25,7 +25,7 @@ button{font:inherit;cursor:pointer}.chip{font-size:14.5px;color:var(--text);back
 :focus-visible{outline:3px solid #f0a020;outline-offset:2px}.bar{display:flex;height:18px;border-radius:4px;overflow:hidden;min-width:140px;gap:1px;background:#fff}.bar i{display:block;height:100%}
 .hb{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:6px 12px;align-items:center;margin:12px 0;font-size:14.5px;max-width:760px}.hb .t{height:24px;position:relative}.hb .t i{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:#8a93a5}.hb .t i.on{background:#0b7a4b}.hb .t b{position:absolute;top:0;font-weight:500;white-space:nowrap;padding-left:7px}
 .cover{display:block;width:100%;height:auto;aspect-ratio:1600/686;border-radius:14px;margin-bottom:18px}footer{padding-block:32px 60px;color:var(--muted);font-size:14px}code{font-size:.92em;background:var(--panel2);padding:1px 5px;border-radius:4px}
-.kgx-sec{border-bottom:0}body .kgx .df,body .kgx .todo li{color:var(--muted)!important}@media(max-width:640px){.hb{grid-template-columns:1fr;gap:0 0}.hb .t{margin-bottom:8px}table{font-size:14px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.kgx-sec{border-bottom:0}body .kgx .df,body .kgx .todo li{color:var(--muted)!important}@media(max-width:640px){#cell th:first-child,#cell td:first-child,#tb th:first-child,#tb td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--rule)}#cell .bar{min-width:96px}.hb{grid-template-columns:1fr;gap:0 0}.hb .t{margin-bottom:8px}table{font-size:14px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 """
 def hbars(rows, unit, mx, nd=2):
     return '<div class="hb">'+"".join(f'<div>{l}</div><div class="t"><i{" class=on" if on else ""} style="width:{v/mx*72:.1f}%"></i><b style="left:{v/mx*72:.1f}%">{v:.{nd}f}{unit}</b></div>' for l, v, on in rows)+"</div>"
@@ -55,5 +55,5 @@ def benefit_html():
 <tr><td>나이별 학력까지 묶으면 더 좋아지나</td><td>이번 모의 조사에서는 전체 학력 비율 하나만 맞춘 것({e3[2]:.2f}%p)과 차이가 없었습니다.</td></tr>
 </tbody></table></div>
 <p>실무에서 느끼는 이점은 한 가지가 더 있습니다. 실제 사람의 기록이 아니어서 개인정보 문제 없이 표와 코드를 함께 공개할 수 있고, 이용 허락 조건(CC BY 4.0)에 따라 출처만 밝히면 누구나 같은 결과를 다시 만들 수 있습니다.</p>
-<p class="small">재현: <code>scripts/assembly_scenario.py</code>(①), <code>scripts/persona_benefit_edu.py</code>(②, 응답 쏠림의 크기는 가정), <code>scripts/build_frame_v1.py</code>(③). ①의 정답은 2023년 주민등록 인구라 가상 한국인과 기준 시점이 조금 다릅니다.</p>
+<p class="small">재현: <code>scripts/assembly_scenario.py</code>(①), <code>scripts/persona_benefit_edu.py</code>(②, 응답 쏠림의 크기는 가정), <code>scripts/build_frame_v1.py</code>(③). ①의 정답은 2023년 말 주민등록 인구라 가상 한국인과 기준 시점이 조금 다릅니다.</p>
 </div></section>"""
