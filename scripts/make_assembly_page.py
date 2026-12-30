@@ -33,6 +33,14 @@ H = J["results_pop2028"]; DG = J["demography"]; GD = J["gender20"]; PC = lambda 
 poprows = "".join(f'<tr><td>{x if x!="없음" else "상승 없음"}</td><td class="n">{PC(f"{G24}|{x}|{ALL}")}</td><td class="n">{PC(f"{GP}|{x}|{ALL}")}</td></tr>' for x in DN)
 gr = lambda s, u, k: GD["rows"][f"{s}|{u}|{k}"]
 genrows = "".join(f'<tr><td>{k}</td><td class="n">{gr(G24,20,k)["added"]/1e4:.0f}만</td><td class="n">{"야당" if gr(G24,20,k)["net_opp"]>0 else "여당"} +{abs(gr(G24,20,k)["net_opp"])/1e4:.1f}만</td><td class="n">{gr(G24,20,k)["dem"]} : {gr(G24,20,k)["ppp"]}</td><td class="n">{gr(GP,20,k)["dem"]} : {gr(GP,20,k)["ppp"]}</td></tr>' for k in ("20대 남성만", "20대 여성만", "남녀 똑같이"))
+K = json.loads((ROOT/"results/assembly_counterfactual.json").read_text(encoding="utf-8")); CF = K["counterfactual"]; BT = K["backtest"]; SH = K["shock_pp"]; b1, b2 = BT["2020→2024"], BT["2024→2025"]; L67 = f"{K['lam']:.2f}"
+CR_ = [("base","아무 일도 없음","비교 기준"),("shock2025","투표율: 2025년만큼 오름",f"20대 +{SH['2025'][0]}%p, 30대 +{SH['2025'][1]}%p"),("shock2017","투표율: 2017년만큼 오름",f"20대 +{SH['2017'][0]}%p, 30대 +{SH['2017'][1]}%p"),("shock2017_back","2017년만큼 + 다른 세대의 맞대응",f"40·50대도 +{K['back'][0]*100:.0f}%p, 그중 야당 {K['back'][1]*100:.0f}%로 가정"),("conv2","마음의 변화 2%","투표율은 그대로, 이미 투표하던 20·30대의 2%가 여당에서 야당으로"),("conv5","마음의 변화 5%","같은 방식으로 5%"),("shock2017_conv5","2017년만큼 + 마음의 변화 5%","두 경로가 함께")]
+def cfrow(k, n, d):
+    h = f'<tr><td>{n}<br><span class="small">{d}</span></td>'
+    for s in (G24, GP):
+        x, b = CF[s][k], CF[s]["base"]; dv = round(x["mean"]-b["mean"]); h += f'<td class="n"><b>{x["mean"]:.0f}</b><br><span class="small">{x["p10"]}~{x["p90"]}</span></td><td class="n">{"기준" if k=="base" else ("+%d" % dv if dv > 0 else "거의 0" if dv == 0 else dv)}<span class="cfb"><i style="width:{max(0,min(100,100*(x["mean"]-b["mean"])/16)):.0f}%"></i></span></td>'
+    return h+"</tr>"
+cfrows = "".join(cfrow(*x) for x in CR_); cp = CF[GP]
 maps = json.loads((ROOT/"data/assembly/map_paths.json").read_text())
 CR = R[f"12월 여론·전화면접만|없음|{ALL}"]; AR = R[f"12월 여론·ARS만|없음|{ALL}"]
 data = dict(D=DS, M=maps, S=J["swing_logit"], lam=lam, sp=J["pr_split"], pr=J["pr2024"], prv=J["pr_valid"], b24=J["two_bloc_2024"])
@@ -46,16 +54,18 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 .maps{{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start;margin-top:14px}}.maps figure{{margin:0}}.maps figcaption{{font-size:14px;color:var(--muted)}}.maps svg{{width:100%;height:auto;display:block}}.maps path{{stroke:#fff;stroke-width:.7;cursor:pointer}}.maps path.fl{{stroke:#1b2230;stroke-width:1.5}}.maps path.sel{{stroke:#f0a020;stroke-width:3.5}}
 #info{{min-height:86px;margin-top:10px;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;font-size:15px}}.sum{{font-size:17px;margin:.8em 0 0}}.tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}}
 @media(max-width:760px){{.ctl{{grid-template-columns:1fr}}.maps{{grid-template-columns:1fr}}}}
+.cfb{{display:block;height:7px;background:#fff;border-radius:4px;margin-top:5px;min-width:56px;overflow:hidden}}.cfb i{{display:block;height:100%;background:#cf3a3a}}@media(max-width:640px){{.cfb{{display:none}}table.nar{{font-size:13.5px}}.nar th,.nar td{{padding:7px 4px}}.nar caption{{white-space:normal}}.nar td:first-child{{width:38%}}.nar .small{{font-size:12.5px}}}}
 </style></head><body>
 <header><div class="wrap"><div class="byline">여론조사 보정 연구실</div>
 <h1>20·30대가 더 투표하고, 그 표가 야당으로 간다면</h1>
 <p class="byline">글 · 안상선 ((주)M-Robo 대표) · AI 보조 제작 · 2026-12-30</p>
 <p>2026년 12월 대학가 시국선언이 이어지는 상황을 두고, 다음 국회의원 선거(2028년 4월 예정)에서 20·30대 투표율이 오르면 의석이 얼마나 움직이는지 계산했습니다. 254개 선거구마다 2024년 개표 결과 위에 늘어난 표를 얹는 방식입니다. 지금 야당은 국민의힘과 개혁신당이므로, 늘어난 표는 그 선거구의 야당 1위 후보에게 더했습니다.</p>
-<div class="scope"><b>읽기 전에.</b> "만약 이렇다면"을 계산한 결과입니다. 여론조사가 아니고 당선 예측도 아닙니다. 2028년의 후보, 선거구 경계, 여론은 아직 정해지지 않았습니다.</div>
+<div class="scope"><b>읽기 전에.</b> "만약 이렇다면"을 계산한 결과입니다. 여론조사가 아니고 당선 예측도 아닙니다. 시국선언이 투표율을 올린다는 인과관계를 밝힌 연구도 아닙니다. 2028년의 후보, 선거구 경계, 여론은 아직 정해지지 않았습니다.</div>
 <div class="three"><ol>
 <li><b>2024년 득표에서 투표율만 바뀌면</b> 20·30대 투표율이 10%p 오르고 늘어난 표가 전부 야당으로 가도 지역구 1당은 민주당입니다({dem(g(G24,DN[1]))} : {ppp(g(G24,DN[1]))}). {x_major}%p(2028년 인구로는 {J['demography']['majority_rise']['pop2028']}%p)가 올라야 국민의힘이 지역구 과반에 닿습니다.</li>
 <li><b>12월 여론조사까지 반영하면</b> 투표율이 오르기 전부터 국민의힘이 앞섭니다({dem(g(GP,"없음"))} : {ppp(g(GP,"없음"))}). 투표율 10%p 상승은 그 차이를 {dem(g(GP,DN[1]))} : {ppp(g(GP,DN[1]))}으로 벌립니다.</li>
-<li><b>비례대표는 거의 움직이지 않습니다.</b> 전국 득표율로 나누기 때문에, 가장 크게 오른 경우에도 국민의힘이 {g(G24,"없음")["pr"]["국민의힘"]}석에서 {g(G24,DN[2])["pr"]["국민의힘"]}석이 되는 정도입니다.</li></ol></div>
+<li><b>비례대표는 거의 움직이지 않습니다.</b> 전국 득표율로 나누기 때문에, 가장 크게 오른 경우에도 국민의힘이 {g(G24,"없음")["pr"]["국민의힘"]}석에서 {g(G24,DN[2])["pr"]["국민의힘"]}석이 되는 정도입니다.</li>
+<li><b>투표율보다 마음의 변화가 더 크게 움직입니다.</b> <a href="#cf">조건을 하나씩 바꾼 비교</a>에서 그랬고, <a href="#bt">과거 선거로 시험</a>해 보니 투표율만으로는 지역별 결과를 확실히 더 잘 맞히지 못했습니다.</li></ol></div>
 <div class="links"><a href="results/assembly_districts.csv">선거구별 결과 CSV</a><a href="results/assembly_scenario.json">전체 결과 JSON</a><a href="frame_v0.html">사후층화 표</a><a href="process.html">연구 절차 흐름도</a><a href="X1_poll_reweighting.html">여론조사 보정 해설</a></div>
 </div></header>
 
@@ -79,6 +89,25 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <p>2024년 득표에서 출발해 {lam*100:.0f}%만 야당으로 가면, 투표율이 2025년 대선만큼 올라도 민주당이 {dem(g(G24,DN[2],POL))} : {ppp(g(G24,DN[2],POL))}로 앞섭니다. 반대로 12월 여론에서 출발하면 투표율이 그대로여도 이미 {ppp(g(GP,"없음"))-ppp(g(G24,"없음"))}석이 국민의힘으로 넘어갑니다. 시국선언이 의석을 바꾼다면, 20·30대가 투표소에 더 나오는 것보다 여러 세대의 지지가 함께 옮겨 가는 쪽이 훨씬 큰 힘입니다.</p>
 <p>다만 12월 여론이라는 출발점은 조사 방식에 따라 크게 흔들립니다. 투표율 상승이 없을 때, 전화면접 조사만 쓰면 {dem(CR)} : {ppp(CR)}로 민주당이 앞서고 자동응답(ARS) 조사만 쓰면 {dem(AR)} : {ppp(AR)}로 국민의힘이 크게 앞섭니다.</p>
 <p class="small">"지역 오차를 넣은 범위"는 선거구마다 후보와 지역 사정으로 생기는 흔들림을 4,000번 섞어 가운데 80%를 적은 것입니다. 여당 쪽에는 진보당 등을, 야당에는 개혁신당을 포함합니다. 2024년에는 민주당이 근소하게 이긴 곳이 많아, 흔들림을 넣으면 가운데 값이 국민의힘 쪽으로 옮겨 갑니다. 전국 여론이 통째로 바뀌는 불확실성은 들어 있지 않습니다.</p>
+</div></section>
+
+<section id="cf"><div class="wrap"><h2>무엇이 의석을 움직이나 — 하나씩 켜고 끄기</h2>
+<p>위 표는 투표율 한 가지만 바꾼 결과입니다. 실제로 사회가 크게 흔들리면 세 가지가 함께 움직일 수 있습니다. 20·30대가 더 투표하고, 이미 투표하던 사람이 마음을 바꾸고, 다른 세대도 맞서 더 투표합니다. 다른 조건은 그대로 두고 하나씩만 바꿔, 일어나지 않았을 때와 비교했습니다. 이런 비교를 반사실 분석이라고 합니다.</p>
+<p>투표율이 오르는 폭도 다시 잡았습니다. 총선과 대선은 원래 투표율이 다르므로 대선끼리 비교하고, 전체 투표율이 오른 만큼을 뺐습니다. 탄핵 뒤인 2017년에는 20대가 {SH['2017'][0]}%p, 계엄 뒤인 2025년에는 {SH['2025'][0]}%p 더 올랐습니다. 앞에서 쓴 "2025년 대선 수준"의 22%p는 대부분 총선과 대선의 차이입니다.</p>
+<div class="tw"><table class="nar"><caption>야당 지역구 의석 (254석 가운데, 늘어난 표의 {K['lam']*100:.0f}%가 야당일 때)</caption><thead><tr><th rowspan="2">바꾼 조건</th><th class="n" colspan="2">2024년 득표에서 출발</th><th class="n" colspan="2">12월 여론에서 출발</th></tr><tr><th class="n">의석</th><th class="n">변화</th><th class="n">의석</th><th class="n">변화</th></tr></thead><tbody>{cfrows}</tbody></table></div>
+<p>12월 여론에서 출발하면, 2017년만큼 투표율이 올라도 야당은 약 {cp['shock2017']['mean']-cp['base']['mean']:.0f}석 늘어납니다. 40·50대가 3%p 더 나오면 그 효과는 거의 사라집니다. 반면 이미 투표하던 20·30대의 5%만 마음을 바꿔도 약 {cp['conv5']['mean']-cp['base']['mean']:.0f}석이 움직입니다. 새로 나온 표는 여당과 야당으로 나뉘어 서로 지우지만, 마음을 바꾼 표는 한쪽에서 빠지고 다른 쪽에 더해져 차이를 두 배로 바꾸기 때문입니다.</p>
+<p class="small">의석은 선거구별 흔들림을 4,000번 섞은 평균이고 작은 글씨는 가운데 80% 범위입니다. 그래서 흔들림을 넣지 않은 위 표와 몇 석 다릅니다. 마음의 변화 2%·5%와 맞대응 3%p는 크기를 비교하려고 정한 가정이며 관측한 값이 아닙니다.</p>
+</div></section>
+
+<section id="bt"><div class="wrap"><h2>과거 선거를 맞힐 수 있었나</h2>
+<p>같은 계산을 이미 끝난 선거에 써 보았습니다. 앞 선거의 지역별 득표에서 출발해 뒤 선거의 지역별 야당 득표율을 맞히는 시험입니다. 전국 득표율은 정답을 알려 주고, 지역마다 다른 정도를 맞히는지만 보았습니다. 시군구와 선거구가 겹치는 곳끼리 묶은 {K['groups']}곳 가운데 무소속 등이 많이 얻은 곳을 뺀 결과입니다.</p>
+<div class="tw"><table class="nar"><caption>지역별 야당 득표율을 맞힌 오차 (%p, 작을수록 좋음)</caption><thead><tr><th>시험</th><th class="n">전국 변화만</th><th class="n">20·30대<br>투표율까지</th><th class="n">차이<br>(95% 범위)</th></tr></thead><tbody>
+<tr><td>2020년 총선 → 2024년 총선<br><span class="small">20대 투표율 {b1['delta'][0]}%p, 30대 {b1['delta'][1]}%p · {b1['n']}곳</span></td><td class="n">{b1['uniform']:.2f}</td><td class="n">{b1['with_youth'][L67]:.2f}</td><td class="n">{b1['diff']:+.2f}<br><span class="small">{b1['diff_ci95'][0]:+.2f} ~ {b1['diff_ci95'][1]:+.2f}</span></td></tr>
+<tr><td>2024년 총선 → 2025년 대선<br><span class="small">20대 투표율 +{b2['delta'][0]}%p, 30대 +{b2['delta'][1]}%p · {b2['n']}곳</span></td><td class="n">{b2['uniform']:.2f}</td><td class="n">{b2['with_youth'][L67]:.2f}</td><td class="n">{b2['diff']:+.2f}<br><span class="small">{b2['diff_ci95'][0]:+.2f} ~ {b2['diff_ci95'][1]:+.2f}</span></td></tr></tbody></table></div>
+<p><b>투표율을 넣는다고 확실히 더 잘 맞지는 않았습니다.</b> 2025년에는 오차가 조금 줄었지만 95% 범위에 0이 들어 있어 우연일 가능성을 지울 수 없습니다. 2024년에는 도움이 되지 않았습니다.</p>
+<p><b>투표율보다 마음의 변화를 의심할 까닭도 나왔습니다.</b> 20·30대가 10%p 더 많은 지역은 전국 변화를 뺀 뒤에도 야당 득표율이 2024년에 {b1['young_slope'][0]*10:.1f}%p, 2025년에 {b2['young_slope'][0]*10:.1f}%p 더 올랐습니다. 20·30대 투표율은 2024년에 내렸고 2025년에 올랐는데도 움직인 방향이 같습니다. 투표율이 주된 원인이라면 방향이 반대였어야 합니다.</p>
+<p><b>늘어난 표 가운데 야당 몫도 이 시험으로는 정하지 못했습니다.</b> 2025년 시험에서 야당 몫을 50%로 놓으면 오차가 {b2['with_youth']['0.50']:.2f}%p, 100%로 놓으면 {b2['with_youth']['1.00']:.2f}%p로 큰 차이가 없습니다. 2025년 대선 출구조사에서 김문수·이준석 후보의 몫은 20대 이하 약 55%, 30대 약 50%였으므로, "전부 야당"은 가장 큰 경우로 읽어야 합니다.</p>
+<p class="small">지역 단위 자료라 개인이 왜 그렇게 투표했는지는 알 수 없습니다. 총선과 대선은 후보 구성이 다르고, 연령 구성은 세 선거 모두 2023년 말 인구를 썼습니다. <a href="results/assembly_counterfactual.json">시험 결과 JSON</a> · <a href="data/assembly/backtest_groups.csv">지역별 자료 CSV</a></p>
 </div></section>
 
 <section id="how"><div class="wrap"><h2>한 선거구로 따라가는 계산</h2>
@@ -110,6 +139,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <p>남성만 더 나오면 야당에, 여성만 더 나오면 여당에 조금 유리합니다. 20%p라는 큰 폭인데도 움직이는 의석이 몇 석에 그치는 까닭은 늘어난 표가 양쪽으로 나뉘어 서로 지우기 때문입니다. 지지 정당이 없다는 20대가 40%를 넘으므로 실제 투표에서는 비율이 달라질 수 있습니다.</p>
 </div></section>
 <section id="limit"><div class="wrap"><h2>어디까지 믿을 수 있나</h2><ul>
+<li><b>원인과 결과를 밝힌 것이 아닙니다.</b> 시국선언의 효과를 재려면 선언이 있었던 대학 주변과 비슷한 다른 지역의 전후 변화를 비교해야 합니다. 2028년 총선은 아직 치러지지 않아 지금은 잴 수 없습니다.</li>
 <li><b>시국선언도 한 방향이 아닙니다.</b> 12월 시국선언은 대부분 대법원장 탄핵소추를 비판하는 내용이지만, 탄핵에 찬성하는 대학생 선언도 있었습니다. 투표율이 실제로 오를지는 아직 근거가 없습니다.</li>
 <li><b>정당 지지도는 득표가 아닙니다.</b> 12월 여론 출발점은 정당 지지도의 변화를 모든 선거구에 똑같이 적용했습니다. 지지 정당이 없다는 응답({m['all']['무당층']:.0f}%)은 뺐습니다.</li>
 <li><b>모든 선거구에서 상승 폭이 같다고 보았습니다.</b> 대학가와 농촌의 차이는 들어 있지 않습니다.</li>
@@ -122,6 +152,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <footer><div class="wrap"><h3>자료와 출처</h3><ul>
 <li>2024년 총선 개표: 중앙선거관리위원회 <a href="https://www.data.go.kr/data/15025527/fileData.do">국회의원선거 개표결과</a> (공공데이터포털, 126,901행을 선거구로 합산)</li>
 <li>투표율: <a href="https://www.index.go.kr/unity/potal/eNara/sub/showStblGams3.do?stts_cd=426801&amp;idx_cd=4268&amp;freq=U&amp;period=N">국가지표체계 선거별 투표율</a>, <a href="https://www.segye.com/newsView/20240930516275">세계일보 2024-09-30</a></li>
+<li>과거 선거 시험: 중앙선거관리위원회 제21대 총선·제21대 대선 개표결과(<a href="https://github.com/weidkadf/elected28">elected28</a> 사본), 대선 연령별 투표율은 <a href="https://www.sidae.com/article/2017090707498068997">2012·2017년</a>, <a href="https://www.khan.co.kr/article/202209301324001">2022년</a>, 출구조사는 <a href="https://nocutnews.co.kr/news/6350615">노컷뉴스 2025-06-04</a></li>
 <li>선거구 연령: 행정안전부 주민등록 인구(KOSIS, 2023년 말 읍면동·5세별)를 제22대 선거구 구역으로 합산. 2028년 인구는 2019년 말과 2023년 말을 비교해 나이대별로 남은 비율을 구한 뒤 옮긴 추정치이며, 선거구 사이의 이사는 반영하지 않음</li>
 <li>비례 득표: <a href="https://ko.wikipedia.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%A0%9C22%EB%8C%80_%EA%B5%AD%ED%9A%8C%EC%9D%98%EC%9B%90_%EC%84%A0%EA%B1%B0">위키백과 제22대 총선</a>, 연령별 출구조사: <a href="https://www.hankyung.com/article/202404112706i">한국경제 2024-04-11</a>, <a href="https://www.polinews.co.kr/news/articleView.html?idxno=643704">폴리뉴스</a></li>
 <li>3% 조항 위헌: <a href="https://www.mt.co.kr/society/2026/01/29/2026012915504032527">머니투데이 2026-01-29</a></li>
@@ -129,7 +160,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <li>시국선언: <a href="https://www.khan.co.kr/article/202612131541001">경향신문 2026-12-13</a></li>
 <li>선거구별 흔들림의 크기(로짓 표준편차 0.227): 2024년 총선과 2026년 시도지사 선거의 선거구별 변화에서 계산(elected28 선거구 자료)</li>
 <li>선거구 경계: <a href="https://github.com/OhmyNews/2024_22_elec_map">오마이뉴스 22대 선거구 지도</a> · 가상 한국인: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea</a> (CC BY 4.0)</li></ul>
-<p>다시 만들기: <code>python scripts/assembly_scenario.py</code> → <code>python scripts/make_assembly_page.py</code></p></div></footer>
+<p>다시 만들기: <code>python scripts/assembly_scenario.py</code> → <code>python scripts/assembly_counterfactual.py</code> → <code>python scripts/make_assembly_page.py</code></p></div></footer>
 <script>var X={json.dumps(data, ensure_ascii=False, separators=(",", ":"))};
 """+r"""
 (function(){'use strict';

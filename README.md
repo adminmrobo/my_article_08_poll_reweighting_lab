@@ -25,6 +25,7 @@
 | `data/persona/` | Nemotron-Personas-Korea 원자료 1,000,000행을 센 표 (시군구 252 × 성 × 나이, 시도 × 성 × 나이 × 학력) |
 | `data/assembly/` | 2024년 총선 선거구별 후보 득표, 선거구별 연령 인구, 2026년 12월 여론조사, 지도 경로 |
 | `results/assembly_districts.csv`, `results/assembly_scenario.json` | 총선 시나리오 결과 |
+| `results/assembly_counterfactual.json`, `data/assembly/backtest_groups.csv`, `scripts/assembly_counterfactual.py` | 총선 시나리오의 반사실 비교와 과거 선거 시험 (2020→2024 총선, 2024 총선→2025 대선) |
 | `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
 | `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md` | 페르소나 검사 기록 |
 | `old/` | v0 페이지를 만들던 코드 |
@@ -79,6 +80,7 @@ python -m pollcal quick --out results_quick  # 반복 10회 점검
 pip install numpy
 python scripts/build_frame_v1.py
 python scripts/assembly_scenario.py        # 약 1분
+python scripts/assembly_counterfactual.py  # 반사실 비교·과거 선거 시험
 python scripts/persona_benefit_edu.py
 python scripts/make_frame_page.py && python scripts/make_assembly_page.py
 python kg/reapply.py
