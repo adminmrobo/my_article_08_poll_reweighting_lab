@@ -6,13 +6,16 @@ import numpy as np
 from .config import AGES, SEXES, REGIONS, REGION_OF
 
 ROOT = Path(__file__).resolve().parent.parent
+SIDO = {"서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "광주광역시": "광주", "대전광역시": "대전", "울산광역시": "울산",
+        "세종특별자치시": "세종", "경기도": "경기", "강원특별자치도": "강원", "충청북도": "충청북", "충청남도": "충청남", "전북특별자치도": "전북",
+        "전라남도": "전라남", "경상북도": "경상북", "경상남도": "경상남", "제주특별자치도": "제주"}
 EXIT_AGE = {"20대": 0, "30대": 1, "40대": 2, "50대": 3, "60대": 4, "70대 이상": 5}
 logit = lambda p: np.log(p / (1 - p))
 sig = lambda z: 1 / (1 + np.exp(-z))
 
 
 def composition(path):
-    """연령6 × 성별2 × 권역4 인구 비율 (사후층화 표 v0에서)."""
+    """연령6 × 성별2 × 권역4 인구 비율 (사후층화 표 v1에서)."""
     W = np.zeros((6, 2, 4))
     for r in csv.DictReader(open(ROOT / path, encoding="utf-8-sig")):
         a = AGES.index(r["age_grp"]); s = 0 if r["sex"].startswith("남") else 1
@@ -25,16 +28,15 @@ def vote_targets():
     E = np.zeros((6, 2))
     for r in csv.DictReader(open(ROOT / "data/kep_exitpoll_2025_age_sex.csv", encoding="utf-8")):
         E[EXIT_AGE[r["age_grp"]], 0 if r["sex"] == "남" else 1] = float(r["lee_jm"]) / 100
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("region_2025", ROOT / "scripts/region_2025.py")
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    # v1: 선관위 개표 원본을 시도로 합산한 값 (data/nec_pres2025_sido.csv)
     shares = {}
-    for r in csv.DictReader(open(ROOT / "data/frame_v0_age_sex_prov_edu.csv", encoding="utf-8-sig")):
+    for r in csv.DictReader(open(ROOT / "data/frame_v1_age_sex_prov_edu.csv", encoding="utf-8-sig")):
         shares[r["province"]] = shares.get(r["province"], 0) + float(r["share"])
     num = np.zeros(4); den = np.zeros(4); src = {}
-    for row in m.table():
-        g = REGION_OF[row["prov"]]; v = shares[row["prov"]] * row["turnout"] / 100
-        num[g] += v * row["lee_jm"] / 100; den[g] += v; src[row["prov"]] = row["src"]
+    for row in csv.DictReader(open(ROOT / "data/nec_pres2025_sido.csv", encoding="utf-8-sig")):
+        p = SIDO[row["sido"]]; c = [int(row[k]) for k in ("lee_jm", "kim_ms", "lee_js", "kwon_yg", "song_jh")]
+        g = REGION_OF[p]; v = shares[p] * int(row["turnout_votes"]) / int(row["electors"])
+        num[g] += v * c[0] / sum(c); den[g] += v; src[p] = "선관위 개표 원본"
     return E, num / den, src
 
 
@@ -99,14 +101,14 @@ class World:
         self.past_resp = rng.poisson(1.5 + 2.5 * strong)
         self.resp_time = rng.lognormal(3, 0.9, n)
         self.N = n
-        self.cell = (self.a * 2 + self.s) * 4 + self.r                # 48칸
+        self.cell = (self.a * 2 + self.s) * 4 + self.r                # 48개 집단
         self.truth = self.y.mean()
         self.cell_n = np.bincount(self.cell, minlength=48)
         self.cell_truth = np.bincount(self.cell, weights=self.y, minlength=48) / np.maximum(self.cell_n, 1)
-        # 정답지: 권역별 지난 선거 결과 (권역 × 지난 투표 3칸)
+        # 정답지: 권역별 지난 선거 결과 (권역 × 지난 투표 3개 집단)
         self.region_past = np.zeros((4, 3))
         np.add.at(self.region_past, (self.r, self.past), 1); self.region_past /= self.region_past.sum(1, keepdims=True)
-        # MRP 사후층화용 결합 표 (칸 48 × 지난 투표 3) — 실제로는 사후층화 표 v0의 지난 투표 층이 이 자리
+        # MRP 사후층화용 결합 표 (집단 48 × 지난 투표 3) — 실제로는 사후층화 표의 지난 투표 층이 이 자리
         self.frame_past = np.zeros((48, 3)); np.add.at(self.frame_past, (self.cell, self.past), 1)
         self.frame_past /= self.N
         self.age_share = np.bincount(self.a, minlength=6) / n

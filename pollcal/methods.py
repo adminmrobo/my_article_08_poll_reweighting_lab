@@ -18,7 +18,7 @@ def raw(S, world):
 
 
 def poststrat(S, world):
-    """연령6×성별2×권역4 = 48칸. 빈 칸은 성별만 다른 칸으로 대신."""
+    """연령6×성별2×권역4 = 48개 집단. 빈 집단은 성별만 다른 집단으로 대신."""
     n = np.bincount(S.cell, minlength=48); ys = np.bincount(S.cell, weights=S.y, minlength=48)
     pc = np.where(n > 0, ys / np.maximum(n, 1), np.nan); empty = int((n == 0).sum())
     for c in np.where(n == 0)[0]:
@@ -66,7 +66,7 @@ def _design(a, s, r, past):
 
 def mrp(S, world, prior_sd=1.0, draws=400, rng=None):
     """다층 회귀 + 사후층화. 계수에 정규 사전분포(절편 제외 sd=1)를 두고 사후 최빈값과 라플라스 근사로 사후분포를 구한다.
-    사후층화 표 = 칸 48 × 지난 투표 3 (실제 자료에서는 사후층화 표 v0의 지난 투표 층)."""
+    사후층화 표 = 집단 48 × 지난 투표 3 (실제 자료에서는 사후층화 표의 지난 투표 층)."""
     rng = rng or np.random.default_rng(0)
     X = _design(S.a, S.s, S.r, S.past); y = S.y.astype(float)
     prec = np.full(17, 1 / prior_sd ** 2); prec[0] = 1 / 25.0
@@ -88,7 +88,7 @@ def mrp(S, world, prior_sd=1.0, draws=400, rng=None):
 
 
 def tree_ps(S, world, kind="xgb", seed=0):
-    """트리 모형 + 사후층화: 연령·성별·권역·지난 투표로 칸별 지지율을 예측하고 모집단 표로 더한다."""
+    """트리 모형 + 사후층화: 연령·성별·권역·지난 투표로 집단별 지지율을 예측하고 모집단 표로 더한다."""
     F = np.c_[S.a, S.s, S.r, S.past]
     cells = np.arange(48); A = np.repeat(cells // 8, 3); Ss = np.repeat((cells // 4) % 2, 3)
     Rr = np.repeat(cells % 4, 3); Pv = np.tile([0, 1, 2], 48); Ff = np.c_[A, Ss, Rr, Pv]

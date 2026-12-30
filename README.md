@@ -14,7 +14,7 @@
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 첫 화면 (GitHub Pages) |
-| `X1_poll_reweighting.html` | 해설 페이지 v2 — 보정법 다섯 단계 + 배경 문헌 + 가상 세계 설정·현실성 점검 + 프로그램 비교 결과 + 공표 점검표 (단일 HTML) |
+| `X1_poll_reweighting.html` | 해설 페이지 v2.1 (사후층화 표 v1로 다시 계산, 외국어판은 아직 v0) — 보정법 다섯 단계 + 배경 문헌 + 가상 세계 설정·현실성 점검 + 프로그램 비교 결과 + 공표 점검표 (단일 HTML) |
 | `pollcal/` | 보정법 비교 프로그램 (Python). `python -m pollcal run` |
 | `results/results.json`, `results/benchmark.csv` | 프로그램 실행 결과 (7 시나리오 × 100번 × 방법 7). 해설 페이지가 이 파일을 그대로 싣는다 |
 | `assembly_2028.html` | 총선 시나리오 — 20·30대 투표율이 오르고 늘어난 표가 야당으로 갈 때 254개 선거구와 비례 46석 (조건부 계산) |
@@ -28,8 +28,8 @@
 | `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
 | `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md` | 페르소나 검사 기록 |
 | `old/` | v0 페이지를 만들던 코드 |
-| `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020칸 |
-| `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816칸 |
+| `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020개 집단 |
+| `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816개 집단 |
 | `data/frame_v0_checks.json` | 맞춤 오차, 전국 재현값, 출구조사 대비, 시도별 출처 표시, 가정 |
 | `data/kep_exitpoll_2025_age_sex.csv` | 방송3사 출구조사 연령·성별 득표 (보도 기준) |
 | `scripts/build_frame.py` | 사후층화 표 만들기 |
@@ -65,6 +65,7 @@
 ```bash
 pip install -r requirements.txt
 python -m pollcal run --out results          # 전체 비교, 약 2분
+python scripts/update_x1_page.py            # 결과를 해설 페이지에 싣기
 python -m pollcal quick --out results_quick  # 반복 10회 점검
 ```
 
