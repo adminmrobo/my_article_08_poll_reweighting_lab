@@ -41,6 +41,14 @@ def cfrow(k, n, d):
         x, b = CF[s][k], CF[s]["base"]; dv = round(x["mean"]-b["mean"]); h += f'<td class="n"><b>{x["mean"]:.0f}</b><br><span class="small">{x["p10"]}~{x["p90"]}</span></td><td class="n">{"기준" if k=="base" else ("+%d" % dv if dv > 0 else "거의 0" if dv == 0 else dv)}<span class="cfb"><i style="width:{max(0,min(100,100*(x["mean"]-b["mean"])/16)):.0f}%"></i></span></td>'
     return h+"</tr>"
 cfrows = "".join(cfrow(*x) for x in CR_); cp = CF[GP]
+GM = list(csv.DictReader(open(ROOT/"data/assembly/gallup_monthly_party_2026.csv", encoding="utf-8"))); GN = list(dict.fromkeys(r["집단"] for r in GM)); GK = {(r["집단"], r["월"]): r for r in GM}
+def gmrow(k):
+    a, b = GK[(k, "11월")], GK[(k, "12월")]; n, m = int(a["사례수"]), int(b["사례수"]); h = ""
+    for c in ("민주당", "국민의힘", "무당층"):
+        p, q = int(a[c])/100, int(b[c])/100; e = 1.96*(p*(1-p)/n+q*(1-q)/m)**.5; t = f"{a[c]} → {b[c]}"
+        h += f'<td class="n">{"<b>"+t+"</b>" if abs(q-p) > e else t}<br><span class="small">{100*(q-p):+.0f} (±{100*e:.0f})</span></td>'
+    return f'<tr><td>{k}<br><span class="small">{n}명, {m}명</span></td>{h}</tr>'
+gmrows = "".join(gmrow(k) for k in GN)
 maps = json.loads((ROOT/"data/assembly/map_paths.json").read_text())
 CR = R[f"12월 여론·전화면접만|없음|{ALL}"]; AR = R[f"12월 여론·ARS만|없음|{ALL}"]
 data = dict(D=DS, M=maps, S=J["swing_logit"], lam=lam, sp=J["pr_split"], pr=J["pr2024"], prv=J["pr_valid"], b24=J["two_bloc_2024"])
@@ -138,6 +146,15 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <div class="tw"><table><thead><tr><th>투표율이 오른 쪽</th><th class="n">늘어난 표</th><th class="n">표 차이로 남는 몫</th><th class="n">2024년 득표에서<br>민주 : 국힘</th><th class="n">12월 여론에서<br>민주 : 국힘</th></tr></thead><tbody>{genrows}</tbody></table></div>
 <p>남성만 더 나오면 야당에, 여성만 더 나오면 여당에 조금 유리합니다. 20%p라는 큰 폭인데도 움직이는 의석이 몇 석에 그치는 까닭은 늘어난 표가 양쪽으로 나뉘어 서로 지우기 때문입니다. 지지 정당이 없다는 20대가 40%를 넘으므로 실제 투표에서는 비율이 달라질 수 있습니다.</p>
 </div></section>
+<section id="hyp"><div class="wrap"><h2>이미 여당에 비판적인 20·30대에게도 효과가 있을까</h2>
+<p>"20·30대는 원래 여당에 호의적이지 않으니 시국선언이 나와도 달라질 것이 없다"는 가설을 세워 볼 수 있습니다. 한국갤럽이 여러 주의 조사를 합쳐 낸 11월과 12월 자료로 살펴보았습니다.</p>
+<div class="tw"><table class="nar"><caption>정당 지지도, 11월 → 12월 (%). 작은 글씨는 변화 폭과 95% 오차, 굵은 글씨는 변화가 오차보다 큰 경우</caption><thead><tr><th>집단</th><th class="n">민주당</th><th class="n">국민의힘</th><th class="n">지지 정당<br>없음</th></tr></thead><tbody>{gmrows}</tbody></table></div>
+<p><b>20대 남성에게는 가설이 잘 맞습니다.</b> 민주당 지지가 이미 15% 안팎이라 더 떠날 표가 거의 없습니다. <b>20·30대 여성에게는 잘 맞지 않습니다.</b> 11월에 35%였던 민주당 지지가 한 달 사이 25%로 내려갔습니다. 20대 여성은 지지 정당이 없다는 응답이, 30대 여성은 국민의힘 지지가 주로 늘었습니다.</p>
+<p>여당을 떠난다고 곧 야당을 지지하는 것도 아닙니다. 12월 셋째 주 조사에서 18~29세의 국민의힘 지지는 29%였지만, 다음 총선에서 정부를 견제하도록 야당이 많이 당선돼야 한다는 응답은 53%였습니다. 여당이 많이 당선돼야 한다는 응답은 23%였습니다.</p>
+<div class="ex"><p><b>고친 가설.</b> 시국선언은 20대 남성의 여당 지지를 더 낮추기 어렵다. 효과가 있다면 20·30대 여성의 이탈과, 지지 정당이 없는 사람들의 견제 투표에서 나타난다.</p></div>
+<p>이 자료만으로 시국선언 때문에 지지가 움직였다고 말할 수는 없습니다. 12월 자료에는 시국선언이 쏟아지기 전인 1~10일의 조사가 들어 있고, 같은 때에 장관 인선 논란과 대법원장 탄핵소추가 있었습니다. 같은 사람에게 선언 전과 후에 거듭 물은 조사가 있어야 가릴 수 있습니다.</p>
+<p class="small">오차는 응답자 수로 단순하게 계산했고 가중치의 영향은 넣지 않았습니다. 여러 집단을 한꺼번에 비교했으므로 굵은 글씨 가운데 우연히 커 보이는 값이 있을 수 있습니다. 셋째 주 조사의 18~29세는 142명으로 오차가 최대 ±8%p입니다. 한국갤럽은 주간 조사의 연령별 수치를 매주 단순히 비교하지 말고 월간 통합 자료를 보라고 권합니다. <a href="data/assembly/gallup_monthly_party_2026.csv">자료 CSV</a></p>
+</div></section>
 <section id="limit"><div class="wrap"><h2>어디까지 믿을 수 있나</h2><ul>
 <li><b>원인과 결과를 밝힌 것이 아닙니다.</b> 시국선언의 효과를 재려면 선언이 있었던 대학 주변과 비슷한 다른 지역의 전후 변화를 비교해야 합니다. 2028년 총선은 아직 치러지지 않아 지금은 잴 수 없습니다.</li>
 <li><b>시국선언도 한 방향이 아닙니다.</b> 12월 시국선언은 대부분 대법원장 탄핵소추를 비판하는 내용이지만, 탄핵에 찬성하는 대학생 선언도 있었습니다. 투표율이 실제로 오를지는 아직 근거가 없습니다.</li>
@@ -156,7 +173,7 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 <li>선거구 연령: 행정안전부 주민등록 인구(KOSIS, 2023년 말 읍면동·5세별)를 제22대 선거구 구역으로 합산. 2028년 인구는 2019년 말과 2023년 말을 비교해 나이대별로 남은 비율을 구한 뒤 옮긴 추정치이며, 선거구 사이의 이사는 반영하지 않음</li>
 <li>비례 득표: <a href="https://ko.wikipedia.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD_%EC%A0%9C22%EB%8C%80_%EA%B5%AD%ED%9A%8C%EC%9D%98%EC%9B%90_%EC%84%A0%EA%B1%B0">위키백과 제22대 총선</a>, 연령별 출구조사: <a href="https://www.hankyung.com/article/202404112706i">한국경제 2024-04-11</a>, <a href="https://www.polinews.co.kr/news/articleView.html?idxno=643704">폴리뉴스</a></li>
 <li>3% 조항 위헌: <a href="https://www.mt.co.kr/society/2026/01/29/2026012915504032527">머니투데이 2026-01-29</a></li>
-<li>여론조사: 중앙선거여론조사심의위원회 등록 자료(<a href="https://github.com/weidkadf/elected28">elected28</a> 정리본), <a href="https://www.imaeil.com/page/view/2026122500015285157">한국갤럽 12월(매일신문)</a>, <a href="https://www.imaeil.com/page/view/2026122800111842146">성별(매일신문)</a>, <a href="https://www.newspim.com/news/view/20261228000080">리얼미터(뉴스핌)</a>, <a href="https://www.huffingtonpost.kr/article/263191">KSOI(허프포스트)</a></li>
+<li>여론조사: 중앙선거여론조사심의위원회 등록 자료(<a href="https://github.com/weidkadf/elected28">elected28</a> 정리본), 한국갤럽 <a href="https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=1680">2026년 월별·연간 통합</a>(<a href="https://www.gallup.co.kr/dir/GallupKoreaDaily/GallupKoreaDailyOpinion_Monthly_202612.pdf">집계표</a> 42~43쪽)과 <a href="https://www.gallup.co.kr/dir/GallupKoreaDaily/GallupKoreaDailyOpinion_687(20261218).pdf">제687호</a> 13~14쪽, <a href="https://www.newspim.com/news/view/20261228000080">리얼미터(뉴스핌)</a>, <a href="https://www.huffingtonpost.kr/article/263191">KSOI(허프포스트)</a></li>
 <li>시국선언: <a href="https://www.khan.co.kr/article/202612131541001">경향신문 2026-12-13</a></li>
 <li>선거구별 흔들림의 크기(로짓 표준편차 0.227): 2024년 총선과 2026년 시도지사 선거의 선거구별 변화에서 계산(elected28 선거구 자료)</li>
 <li>선거구 경계: <a href="https://github.com/OhmyNews/2024_22_elec_map">오마이뉴스 22대 선거구 지도</a> · 가상 한국인: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea</a> (CC BY 4.0)</li></ul>
