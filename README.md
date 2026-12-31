@@ -27,7 +27,7 @@
 | `results/assembly_districts.csv`, `results/assembly_scenario.json` | 총선 시나리오 결과 |
 | `results/assembly_counterfactual.json`, `data/assembly/backtest_groups.csv`, `scripts/assembly_counterfactual.py` | 총선 시나리오의 반사실 비교와 과거 선거 시험 (2020→2024 총선, 2024 총선→2025 대선) |
 | `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
-| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md` | 페르소나 검사 기록 |
+| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md`, `docs/persona_review_2026-12-31.md` | 페르소나 검사 기록 |
 | `old/` | v0 페이지를 만들던 코드 |
 | `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020개 집단 |
 | `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816개 집단 |
