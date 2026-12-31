@@ -1,0 +1,4 @@
+﻿시나리오,uuid,나이,성별,직업,사는 곳,가족,학력,요약,출처
+1,40fc0d59e625490eb9b6ceaa6195d6f0,27,남자,데이터·네트워크 관련 전문가,서울 광진구,어머니와 함께 삶,4년제 대학교,"네트워크 일을 하고, 쉬는 날에는 캠핑을 즐기는 청년입니다.",https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea (CC BY 4.0)
+2,5cdb21a4ad56443ea6886f0b3df30ae4,49,여자,소규모 상점 경영자,서울 강동구,형제자매와 함께 살며 가구주,2~3년제 전문대학,작은 잡화점을 운영하며 가족을 부양합니다. 배드민턴과 맛집 여행을 좋아합니다.,https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea (CC BY 4.0)
+3,b328df08a41541cdab19f7b015d40fff,60,여자,시설 경비원,전남 장성군,혼자 삶,고등학교,꼼꼼하고 외향적인 성격으로 시설 경비 일을 합니다.,https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea (CC BY 4.0)
