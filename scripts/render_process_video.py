@@ -4,9 +4,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent; T = Path(tempfile.mkdtemp()); FPS = 12; MOVE, HOLD = 11, 29; k = 0
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); g = b.new_page(viewport={"width": 1080, "height": 1560})
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); g = b.new_page(viewport={"width": 1080, "height": 2200})
     g.goto(f"file://{R}/process.html"); g.evaluate("document.body.classList.add('cap-mode')"); g.wait_for_timeout(700); n = g.evaluate("document.querySelectorAll('.nd').length")
-    H = g.evaluate("document.querySelector('.cap').getBoundingClientRect().bottom+24"); H = int(H)//2*2
+    H = max(g.evaluate("i=>{__seek(i,1);return document.querySelector('.cap').getBoundingClientRect().bottom+24}", i) for i in range(n)); H = int(H)//2*2
     def snap(rep=1):
         global k
         f = T/f"{k:05d}.png"; g.screenshot(path=str(f), clip=dict(x=0, y=0, width=1080, height=H)); k += 1
