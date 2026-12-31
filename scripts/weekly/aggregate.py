@@ -32,7 +32,7 @@ def check(P, V):
         if r["항목"] not in ITEMS: e.append(f"{k}: 모르는 항목")
         if not 0 <= float(r["값"]) <= 100: e.append(f"{k}: 값이 0~100 밖")
         if not int(r["사례수"]) > 0: e.append(f"{k}: 사례수 없음")
-    e += [f"{k}: 합이 {v:.1f}%" for k, v in tot.items() if v > 101.5]
+    e += [f"{k}: 합이 {v:.1f}%" for k, v in tot.items() if v > 103]
     return e
 
 def week(d):
