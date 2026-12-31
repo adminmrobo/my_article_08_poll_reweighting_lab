@@ -3,7 +3,8 @@
 1. 주는 월~일, 조사 종료일이 든 주에 넣는다.
 2. 같은 주에 같은 기관·같은 방식이 여러 번 조사했으면 먼저 평균한다(= 계열).
 3. 계열끼리 똑같은 비중으로 평균한다.
-4. 전주 대비는 두 주에 모두 있는 계열만으로 계산한다. 조사한 기관이 바뀌어 생긴 차이를 여론 변화로 읽지 않기 위해서다.
+4. 사례수가 50명 미만인 집단은 쓰지 않는다(값은 values.csv에 남긴다). 한국갤럽 보고서가 쓰는 기준과 같다.
+5. 전주 대비는 두 주에 모두 있는 계열만으로 계산한다. 조사한 기관이 바뀌어 생긴 차이를 여론 변화로 읽지 않기 위해서다.
 오차는 표본오차(95%)만 넣었다. 가중에 따른 증가분과 기관 차이는 들어 있지 않아 실제보다 작다.
 """
 import csv, math
@@ -35,6 +36,7 @@ def check(P, V):
     e += [f"{k}: 합이 {v:.1f}%" for k, v in tot.items() if v > 103]
     return e
 
+MIN_N = 50
 def week(d):
     d = date.fromisoformat(d); return (d-timedelta(days=d.weekday())).isoformat()
 
@@ -42,6 +44,7 @@ def build(P, V):
     meta = {r["등록번호"]: r for r in P}
     raw = defaultdict(list)          # (방식, 구분, 집단, 주, 계열, 항목) → [(값, n)]
     for r in V:
+        if r["구분"] != "전체" and int(r["사례수"]) < MIN_N: continue
         p = meta[r["등록번호"]]; md = mode(p["방식"])
         for m in ("모든 방식", md): raw[m, r["구분"], r["집단"], week(p["조사종료"]), (p["기관"], md), r["항목"]].append((float(r["값"]), int(r["사례수"])))
     S = defaultdict(dict)            # (방식, 구분, 집단, 주, 항목) → {계열: (평균, 분산, n)}

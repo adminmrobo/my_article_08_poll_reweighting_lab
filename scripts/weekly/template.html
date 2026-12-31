@@ -25,14 +25,15 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--panel)}tr.g.on td{background:
 <button class="chip" id="all">전국 보기</button></div></div>
 <section><div class="wrap two"><figure><h2>지역별 지도</h2><div id="mapnote"></div>
 <svg id="map" viewBox="0 0 440 560" role="group" aria-label="권역별 지도"></svg><div class="legend" id="leg"></div>
-<figcaption><b>읽는 법.</b> <span id="maphow"></span> 회색 지역은 그 주에 지역별 표가 있는 조사가 없는 곳입니다. 지역을 누르면 옆의 추이가 그 지역으로 바뀝니다. 여론조사 보고서는 광주·전북·전남을 "광주·전라" 하나로 묶어 발표하므로, 전북과 전남을 따로 볼 수는 없습니다.</figcaption></figure>
+<figcaption><b>읽는 법.</b> <span id="maphow"></span> 회색 지역은 그 주에 지역별 표가 없거나, 응답자가 50명이 안 되어 값을 쓰지 않은 곳입니다. 강원과 제주는 조사마다 응답자가 10~30명 남짓이라 대개 회색입니다. 지역을 누르면 옆의 추이가 그 지역으로 바뀝니다. 여론조사 보고서는 광주·전북·전남을 "광주·전라" 하나로 묶어 발표하므로, 전북과 전남을 따로 볼 수는 없습니다.</figcaption></figure>
 <figure><h2 id="gt"></h2><div class="stats" id="stats"></div><div id="linebox"></div>
 <div class="legend" id="lleg"></div><figcaption><b>읽는 법.</b> 가로는 주, 세로는 지지율(%)입니다. 무당층은 지지하는 정당이 없다는 응답입니다. 옅은 띠는 95% 표본오차이고, 띠가 겹치면 차이가 있다고 말하기 어렵습니다. 큰 숫자 아래의 "전주 대비"는 두 주에 모두 조사한 기관·방식끼리만 견준 값이라, 선에서 읽은 차이와 다를 수 있습니다.</figcaption></figure></div></section>
-<section><div class="wrap"><h2>성별·연령대·지역 표</h2><p class="how"><b>읽는 법.</b> 줄을 누르면 위 추이가 그 집단으로 바뀝니다. 전주 대비에 *가 붙으면 표본오차(95%)를 넘은 변화입니다. 줄이 많아 우연히 *가 붙는 곳도 나오므로, 한 주의 *만으로 결론을 내리지 마세요.</p><div class="tw"><table id="tb"></table></div></div></section>
+<section><div class="wrap"><h2>성별·연령대·지역 표</h2><p class="how"><b>읽는 법.</b> 줄을 누르면 위 추이가 그 집단으로 바뀝니다. 전주 대비에 *가 붙으면 표본오차(95%)를 넘은 변화입니다. 줄이 많아 우연히 *가 붙는 곳도 나오므로, 한 주의 *만으로 결론을 내리지 마세요. <span id="src"></span></p><div class="tw"><table id="tb"></table></div></div></section>
 <section><div class="wrap"><h2>이 주에 쓴 조사</h2><p class="how"><b>읽는 법.</b> "나눈 표"는 이 도구에 들어온 집단 구분입니다. "전체"만 있으면 지도와 성별·연령대 값에는 쓰이지 않습니다.</p><div class="tw"><table id="pl"></table></div></div></section>
 <section><div class="wrap"><h2>계산 방법과 한계</h2><ul>
 <li>같은 주에 같은 기관이 같은 방식으로 여러 번 조사했으면 먼저 평균하고, 그다음 기관끼리 똑같은 비중으로 평균합니다. 임의 가중치나 추세 모형은 쓰지 않습니다.</li>
 <li>ARS와 전화면접은 결과가 꾸준히 다릅니다. 주마다 두 방식의 비율이 달라지므로, 추이는 방식을 하나 골라서 보는 편이 안전합니다.</li>
+<li>지역·성별·연령대 값은 여심위에 등록된 한국갤럽과 리얼미터 결과표에서 옮겼습니다. 옮긴 값은 전국 값이 여심위 파일과 같은지, 집단 값을 다시 평균하면 전체 값이 나오는지 검산했습니다.</li>
 <li>오차에는 표본오차만 들어 있습니다. 가중에 따른 증가분과 기관마다 다른 질문·표본 추출 차이는 빠져 있어 실제 오차는 더 큽니다.</li>
 <li>보고서는 지역, 성별, 연령대를 따로따로 발표합니다. 그래서 "광주·전라의 40대 여성"처럼 겹친 집단은 이 자료로 볼 수 없습니다.</li>
 <li>이 평균은 응답자 편향을 보정하지 않은 값입니다. 보정 방법은 <a href="X1_poll_reweighting.html">해설 페이지</a>에서 다룹니다.</li></ul></div></section>
@@ -56,7 +57,7 @@ function pick(k,g){S.k=k;S.g=g;draw()}
 function map(){var s=$('map'),any=false;s.textContent='';var L=[];Object.keys(M).forEach(function(n){var m=mreg(n),v=val(m[1]),p=el('path',{d:M[n].d,tabindex:0,role:'button','aria-label':m[0]+' '+(v==null?'자료 없음':show(v))},null,1);if(v==null)p.setAttribute('class','no');else{any=true;p.setAttribute('fill',color(v))}if(S.k==='지역'&&S.g===m[0])p.classList.add('sel');
  p.addEventListener('click',function(){pick('지역',m[0])});p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick('지역',m[0])}});['pointermove','focus'].forEach(function(t){p.addEventListener(t,function(e){tp(e,info(m[0],m[1]))})});['pointerleave','blur'].forEach(function(t){p.addEventListener(t,th)});s.appendChild(p);L.push([n,v])});
  L.forEach(function(z){var c=M[z[0]],dy=z[0]==='인천·경기'?52:0,dx=z[0]==='인천·경기'?24:0;var short=z[0]==='대전·세종·충청'?'충청':z[0]==='부산·울산·경남'?'부울경':z[0];s.appendChild(el('text',{x:c.x+dx,y:c.y+dy-(z[1]==null?-4:4)},short,1));if(z[1]!=null)s.appendChild(el('text',{x:c.x+dx,y:c.y+dy+13,'class':'v'},show(z[1]),1))});
- var N=$('mapnote');N.textContent='';if(!any)N.appendChild(el('p',{'class':'none'},'이 주에는 지역별 표가 들어온 조사가 없습니다. 여심위가 매주 올리는 주요 데이터 파일에는 전국 값만 있고, 지역·성별·연령대 값은 조사별 결과표에만 있습니다.'));
+ var N=$('mapnote');N.textContent='';if(!any)N.appendChild(el('p',{'class':'none'},'이 주에는 지역별 표가 들어온 조사가 없습니다. 위에서 다른 주를 골라 보세요. 여심위가 매주 올리는 주요 데이터 파일에는 전국 값만 있고, 지역 값은 조사별 결과표에만 있습니다.'));
  var G=$('leg');G.textContent='';(S.it==='gap'?[[-40,'민주 +40'],[-20,'+20'],[0,'같음'],[20,'+20'],[40,'국힘 +40']]:[[10,'10%'],[25,'25%'],[45,'45%'],[65,'65% 이상']]).forEach(function(z){var q=el('span'),i=el('i');i.style.background=color(z[0]);q.appendChild(i);q.appendChild(document.createTextNode(z[1]));G.appendChild(q)});
  $('maphow').textContent=S.it==='gap'?'붉을수록 국민의힘이, 푸를수록 민주당이 앞섭니다. 단위는 %p입니다.':'색이 진할수록 '+(S.it==='지지정당없음'?'지지하는 정당이 없다는 응답':S.it+' 지지율')+'이 높습니다.'}
 function chg(o){return!o||o.d==null?'비교할 조사 없음':'전주 대비 '+sg(o.d)+'%p'+(Math.abs(o.d)>o.de?'*':'')+' ('+o.dc+'개 조사끼리)'}
@@ -78,8 +79,10 @@ function table(){var T=$('tb');T.textContent='';var h=el('tr');['집단','민주
  ['전체','성별','연령','지역'].forEach(function(k){D.groups[k].forEach(function(g){var r=rec(k,g,S.w);if(!r){if(k!=='지역')miss.push(g);return}var tr=el('tr',{'class':'g'+(S.k===k&&S.g===g?' on':'')}),a=el('td'),bt=el('button',{type:'button'},g==='전체'?'전국':g);a.appendChild(bt);tr.appendChild(a);
  function c(s){tr.appendChild(el('td',{'class':'n'},s))}function dd(o){return o&&o.d!=null?sg(o.d)+(Math.abs(o.d)>o.de?'*':''):'–'}var m=r['민주당'],p=r['국민의힘'],u=r['지지정당없음'];c(m?m.v.toFixed(1):'–');c(dd(m));c(p?p.v.toFixed(1):'–');c(dd(p));c(u?u.v.toFixed(1):'–');c(m&&p?gapTxt(p.v-m.v):'–');c((m||p).n.toLocaleString()+'명');tr.addEventListener('click',function(){pick(k,g)});T.appendChild(tr)})});
  if(miss.length){var tr=el('tr'),td=el('td',{colspan:8},'이 주에 자료가 없는 집단: '+miss.join(', '));tr.appendChild(td);T.appendChild(tr)}}
+function srcs(){var z=D.polls.filter(function(p){return p['주']===D.weeks[S.w]&&p['구분'].length>1&&(S.md==='모든 방식'||p['계열']===S.md)});$('src').textContent=z.length?'전국 값은 그 주의 모든 조사를, 성별·연령대·지역 값은 결과표를 넣은 '+z.map(function(p){return p['기관']+'('+p['등록번호']+')'}).join(', ')+'만 평균한 것이라 서로 바로 견줄 수 없습니다.':''}
 function polls(){var T=$('pl');T.textContent='';var h=el('tr');['등록번호','조사기관','의뢰','조사 기간','방식','표본','나눈 표'].forEach(function(z){h.appendChild(el('th',{},z))});T.appendChild(h);D.polls.filter(function(p){return p['주']===D.weeks[S.w]&&(S.md==='모든 방식'||p['계열']===S.md)}).forEach(function(p){var tr=el('tr');[p['등록번호'],p['기관'],p['의뢰'],md(p['조사시작'])+'~'+md(p['조사종료']),p['방식'],(+p['표본']).toLocaleString()+'명'+'',p['구분'].join(', ')].forEach(function(z){tr.appendChild(el('td',{},z))});tr.title=p['출처'];T.appendChild(tr)})}
-function draw(){$('wk').value=S.w;map();line();table();polls()}
+function draw(){$('wk').value=S.w;srcs();map();line();table();polls()}
+for(var w0=D.weeks.length-1;w0>=0;w0--)if(Object.keys(D.data['모든 방식']['지역']||{}).some(function(g){return D.data['모든 방식']['지역'][g][D.weeks[w0]]})){S.w=w0;break}
 D.weeks.forEach(function(_,w){$('wk').insertBefore(el('option',{value:w},span(w)),$('wk').firstChild)});$('wk').onchange=function(){S.w=+this.value;draw()};$('rg').onchange=function(){S.r=+this.value;draw()};$('it').onchange=function(){S.it=this.value;draw()};$('md').onchange=function(){S.md=this.value;draw()};$('all').onclick=function(){pick('전체','전체')};
 $('asof').textContent=D.asof+'까지 조사를 마친 '+D.polls.length.toLocaleString()+'건을 담았습니다.'+(D.source?' 원본: 여심위 "'+D.source['글']+'" ('+D.source['등록일']+' 게시).':'');if(D.synthetic)$('syn').appendChild(el('div',{'class':'scope'},'합성 데이터로 만든 시험 화면입니다. 실제 여론조사 값이 아닙니다.'));draw()})();
 </script></body></html>
