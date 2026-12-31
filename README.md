@@ -29,7 +29,7 @@
 | `results/assembly_scenarios23.json`, `scripts/assembly_scenarios23.py`, `scripts/assembly_sections23.py` | 시나리오 2·3의 계산과 페이지 절 |
 | `data/assembly/gallup_groups_2026.csv`, `self_employed_202608.csv`, `honam_2026_*.csv`, `nec2024_pr_honam.csv` | 시나리오 2·3에 쓴 지지도·자영업자 수·2026년 지방선거·2024년 비례 표. 출처는 파일과 페이지에 적음. `scripts/prep_scenarios23.py`로 만듦 |
 | `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
-| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md`, `docs/persona_review_2026-12-31.md` | 페르소나 검사 기록 |
+| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md`, `docs/persona_review_2026-12-31.md`, `docs/persona_review_scenarios3.md` | 페르소나 검사 기록 |
 | `old/` | v0 페이지를 만들던 코드 |
 | `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020개 집단 |
 | `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816개 집단 |

@@ -1,9 +1,9 @@
 {
- "title": "20·30대가 더 투표하면 총선은 어떻게 바뀌나",
+ "title": "다음 총선 의석을 움직일 세 가지 시나리오",
  "number": "02",
  "series": "여론조사 보정 연구실",
- "date": "2026-12-30",
- "version": "1.0",
+ "date": "2026-12-31",
+ "version": "1.1",
  "creator": [
   {
    "name": "안상선",
@@ -21,7 +21,10 @@
   "lab:concept/youth-turnout",
   "lab:concept/added-votes",
   "lab:concept/opposition-share",
-  "lab:metric/flip-turnout"
+  "lab:metric/flip-turnout",
+  "lab:concept/self-employed-exit",
+  "lab:concept/honam-slump",
+  "lab:concept/vote-conversion"
  ],
  "basedOn": [],
  "educationalLevel": "입문~중급",

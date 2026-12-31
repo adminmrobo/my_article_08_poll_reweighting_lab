@@ -24,6 +24,8 @@ w4, w5 = (TV[(a, "2024 총선")]*share[a] for a in ("40대", "50대")); M = E*(S
 GL = {(r["월"], r["집단"]): r for r in rd(D/"gallup_groups_2026.csv")}
 rul_ = lambda m, k: sum(int(GL[(m, k)][p]) for p in ("민주당", "조국혁신당", "진보당")); opp_ = lambda m, k: sum(int(GL[(m, k)][p]) for p in ("국민의힘", "개혁신당"))
 OBS = dict(leave=(rul_("2026-04", "자영업")-rul_("2026-12", "자영업"))/100); OBS["to_opp"] = (opp_("2026-12", "자영업")-opp_("2026-04", "자영업"))/100/OBS["leave"]
+# 2024년 총선 직전(3월)과 2026년 12월을 견준 자영업자의 실제 변화. 야당 지지도 줄었으면 to_opp 가 음수가 된다
+OB24 = dict(leave=(rul_("2024-03", "자영업")-rul_("2026-12", "자영업"))/100); OB24["to_opp"] = (opp_("2026-12", "자영업")-opp_("2024-03", "자영업"))/100/OB24["leave"]
 # ── 2. 한 번에 계산하는 함수 ─────────────────────────
 PRH = {r["시도"]: (int(r["더불어민주연합"]), int(r["조국혁신당"])) for r in rd(D/"nec2024_pr_honam.csv")}
 def state(s, d=(0, 0), l=lam, c=0., g=1., t=0., x=0., reg=JB2, noise=0):
@@ -54,7 +56,7 @@ def case(s, mc=True, **k):
         X = np.array([[(q == 1).sum(), (q == 0).sum()] for q in (state(s, noise=n, **k)[0] for n in G["Z"])])
         out.update(opp_mean=round(float(X[:, 0].mean()), 1), opp_p10_90=[int(a) for a in np.percentile(X[:, 0], (10, 90))], rul_mean=round(float(X[:, 1].mean()), 1))
     return out
-Q2 = {"기준": dict(), "5% 이탈": dict(c=.05), "10% 이탈": dict(c=.10), "20% 이탈": dict(c=.20), "10% 기권": dict(c=.10, g=0.), "갤럽 4월→12월만큼": dict(c=OBS["leave"], g=OBS["to_opp"]), "되돌아옴": dict(c=-OBS["leave"], g=OBS["to_opp"])}
+Q2 = {"기준": dict(), "5% 이탈": dict(c=.05), "10% 이탈": dict(c=.10), "20% 이탈": dict(c=.20), "10% 기권": dict(c=.10, g=0.), "갤럽 4월→12월만큼": dict(c=OBS["leave"], g=OBS["to_opp"]), "2024년 3월→2026년 12월": dict(c=OB24["leave"], g=OB24["to_opp"]), "되돌아옴": dict(c=-OBS["leave"], g=OBS["to_opp"])}
 R2 = {a: {n: case(s, **k) for n, k in Q2.items()} for a, s in ST.items()}
 # ── 3. 전북·전남 ─────────────────────────────
 gl = lambda m: int(GL[(m, "호남")]["민주당"]); HD = (gl("2026-04")-gl("2026-11"))/gl("2026-04")
@@ -70,7 +72,7 @@ H26 = rd(D/"honam_2026_governor.csv"); T26 = {r["시도"]: round(100*int(r["투�
 # ── 4. 세 시나리오 나란히 ─────────────────────────
 QA = {"기준": dict(), "1": dict(d=(.10, .10)), "2": dict(c=.10), "3": dict(t=.10, x=.20), "모두": dict(d=(.10, .10), c=.10, t=.10, x=.20)}
 RA = {a: {n: case(s, **k) for n, k in QA.items()} for a, s in ST.items()}
-out = dict(version="2026-12-31", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lam=lam, self_employed=dict(number=num, share={a: round(100*v, 1) for a, v in share.items()}, voters=int(M.sum()), w40=w4, w50=w5), observed_self_employed=dict(leave=round(OBS["leave"], 4), to_opp=round(OBS["to_opp"], 4)), honam_drop_apr_nov=round(100*HD, 1),
+out = dict(version="2026-12-31", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lam=lam, self_employed=dict(number=num, share={a: round(100*v, 1) for a, v in share.items()}, voters=int(M.sum()), w40=w4, w50=w5), observed_self_employed=dict(leave=round(OBS["leave"], 4), to_opp=round(OBS["to_opp"], 4)), observed_since_2024=dict(leave=round(OB24["leave"], 4), to_opp=round(OB24["to_opp"], 4)), honam_drop_apr_nov=round(100*HD, 1),
            pr_honam=PRH, self_employed_voters=[round(float(a), 3) for a in M], scenario2=R2, scenario3=R3, compare=RA, honam_districts=need, turnout2024=T24, turnout2026=T26)
 (ROOT/"results/assembly_scenarios23.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 if __name__ == "__main__":
