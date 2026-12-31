@@ -184,11 +184,11 @@ for i, k in enumerate(keys):
     f = [int(WIN[("2024년 득표", d, c)][i]) for d in list(DELTA)[1:] for c in LAM]; f2 = [int(WIN[("2026년 12월 여론", "없음", "전부 야당")][i])]+[int(WIN[("2026년 12월 여론", d, c)][i]) for d in list(DELTA)[1:] for c in LAM]
     rows.append([*k, lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(100*T[i]/E[i], 1), round(100*S_off[i, 0], 1), round(100*S_off[i, 1], 1), round(100*S_sgg[i, :2].sum(), 1),
                  round(need(1.0), 1), round(need(LAM["여론조사 비율"]), 1), round(100*mb/(E[i]*s30), 1)]+f+f2)
-    JD.append([k[0], k[1], lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(float(S_off[i, 0]), 4), round(float(S_off[i, 1]), 4), int(T[i]), round(float(S_sgg[i, 0]), 4), round(float(S_sgg[i, 1]), 4), round(float(S28[i, 0]), 4), round(float(S28[i, 1]), 4)])
+    JD.append([k[0], k[1], lab[i][1], int(rul[i]), lab[i][0], int(opp[i]), lab[i][2], int(third[i]), int(E[i]), round(float(S_off[i, 0]), 6), round(float(S_off[i, 1]), 6), int(T[i]), round(float(S_sgg[i, 0]), 6), round(float(S_sgg[i, 1]), 6), round(float(S28[i, 0]), 6), round(float(S28[i, 1]), 6)])
 with open(R/"assembly_districts.csv", "w", newline="", encoding="utf-8-sig") as fo:
     w = csv.writer(fo); h = [f"{d}·{c}" for d in list(DELTA)[1:] for c in LAM]
     w.writerow(["시도","선거구","여당 쪽 후보 정당","여당 쪽 득표","야당 후보 정당","야당 득표","제3 정당","제3 득표","선거인수","2024 투표율","18-29세 비율(공식)","30대 비율(공식)","20·30대 비율(가상 한국인)","2024 기준 뒤집히는 상승 폭 %p(전부 야당)","같음(여론조사 비율)","12월 여론 기준 뒤집히는 상승 폭 %p(전부 야당)"]+["2024 출발 "+x for x in h]+["12월 여론 출발 상승 없음"]+["12월 여론 출발 "+x for x in h]); w.writerows(rows)
-out = dict(version="assembly v1 (2026-12-30)", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lambda_=LAM, delta=DELTA, swing_logit={k: round(v, 4) for k, v in sw.items()}, two_bloc_2024=round(100*b24, 2),
+out = dict(version="assembly v1 (2026-12-30)", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lambda_=LAM, delta=DELTA, swing_logit={k: round(v, 10) for k, v in sw.items()}, two_bloc_2024=round(100*b24, 2),
            sigma_district=SIG, pr_split=dict(opp_reform=round(oR, 3), ruling_jk=round(rJ, 3)), pr2024=PR24, pr_valid=PRV, polls=POLL, results=RES, results_persona=PER, results_pop2028=P28, gender20=dict(opp_share_m=round(lm, 3), opp_share_f=round(lf, 3), rows=GEN), curve=CUR, persona_benefit=ben, demography=dem, districts=JD,
            pr_with_threshold={k: pr(RES[k]["added"], LAM[k.split("|")[2]], STARTS[k.split("|")[0]], .03)[0] for k in RES})
 R.joinpath("assembly_scenario.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
