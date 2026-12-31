@@ -18,6 +18,15 @@ class T(unittest.TestCase):
     def test_small_group(self):
         r = build([P("1", "가", "2026-12-07", "2026-12-08")], [V("1", 30), V("1", 60, "지역", "제주", "12"), V("1", 60, "지역", "서울", "180")])
         self.assertEqual(list(r["data"]["ARS"]["지역"]), ["서울"])
+    def test_verify_blocks(self):
+        import copy
+        from import_tables import SHOW, verify
+        base = dict(zip(SHOW, [30., 40., 5., 1., 2., 2., 18., 2.])); hi = {**base, "민주당": 60., "국민의힘": 10.}; lo = {**base, "민주당": 20., "국민의힘": 50.}
+        R = [("전체", "전체", 1000, 1000, base), ("지역", "광주·전라", 250, 250, hi), ("지역", "서울", 750, 750, lo)]+[("성별", g, 500, 500, dict(base)) for g in GROUPS["성별"]]+[("연령", g, 100, 100, dict(base)) for g in GROUPS["연령"]]
+        verify("1", R, base, 1000, .4)
+        bad = copy.deepcopy(R); bad[1][4].update({"민주당": 10., "국민의힘": 60.})
+        for r, nat, n in ((bad, base, 1000), (R, {**base, "민주당": 31.}, 1000), (R, base, 999), (R[:-1], base, 1000)):
+            with self.assertRaises(ValueError): verify("1", r, nat, n, .4)
     def test_dates(self):
         from update import dates
         for a, b in {"23.10.31.~11.02.": ("2023-10-31", "2023-11-02"), "23.10.29..~30.": ("2023-10-29", "2023-10-30"), "25.12.31./26.01.02.": ("2025-12-31", "2026-01-02"), "25.01.02.": ("2025-01-02",)*2, "24.12.29.~31.": ("2024-12-29", "2024-12-31")}.items(): self.assertEqual(dates(a), b)
