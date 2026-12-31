@@ -16,7 +16,7 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--panel)}tr.g.on td{background:
 </style></head><body>
 <header><div class="wrap"><div class="byline">여론조사 보정 연구실</div><h1>주간 여론조사 추이 지도</h1>
 <p>중앙선거여론조사심의위원회(여심위)에 등록된 정당 지지도를 주별로 모아 지역, 성별, 연령대로 나눠 봅니다. <span id="asof"></span></p>
-<div id="syn"></div><div class="links"><a href="data/weekly/polls.csv">조사 목록 CSV</a><a href="data/weekly/values.csv">집단별 값 CSV</a><a href="assembly_2028.html">총선 시나리오</a><a href="index.html">연구실 첫 화면</a></div></div></header>
+<div id="syn"></div><div class="links"><a href="data/weekly/polls.csv">조사 목록 CSV</a><a href="data/weekly/values.csv">집단별 값 CSV</a><a href="weekly_check.html">수치 확인표</a><a href="assembly_2028.html">총선 시나리오</a><a href="index.html">연구실 첫 화면</a></div></div></header>
 <div class="bar1"><div class="wrap">
 <label>주 (조사 종료일 기준)<select id="wk"></select></label>
 <label>추이 기간<select id="rg"><option value="12">최근 12주</option><option value="52">최근 1년</option><option value="999">전체</option></select></label>
@@ -84,5 +84,5 @@ function polls(){var T=$('pl');T.textContent='';var h=el('tr');['등록번호','
 function draw(){$('wk').value=S.w;srcs();map();line();table();polls()}
 for(var w0=D.weeks.length-1;w0>=0;w0--)if(Object.keys(D.data['모든 방식']['지역']||{}).some(function(g){return D.data['모든 방식']['지역'][g][D.weeks[w0]]})){S.w=w0;break}
 D.weeks.forEach(function(_,w){$('wk').insertBefore(el('option',{value:w},span(w)),$('wk').firstChild)});$('wk').onchange=function(){S.w=+this.value;draw()};$('rg').onchange=function(){S.r=+this.value;draw()};$('it').onchange=function(){S.it=this.value;draw()};$('md').onchange=function(){S.md=this.value;draw()};$('all').onclick=function(){pick('전체','전체')};
-$('asof').textContent=D.asof+'까지 조사를 마친 '+D.polls.length.toLocaleString()+'건을 담았습니다.'+(D.source?' 원본: 여심위 "'+D.source['글']+'" ('+D.source['등록일']+' 게시).':'');if(D.synthetic)$('syn').appendChild(el('div',{'class':'scope'},'합성 데이터로 만든 시험 화면입니다. 실제 여론조사 값이 아닙니다.'));draw()})();
+$('asof').textContent=D.asof+'까지 조사를 마친 '+D.polls.length.toLocaleString()+'건을 담았습니다.'+(D.source?' 원본: 여심위 "여론조사결과 주요 데이터"'+(D.source['등록일']?' ('+D.source['등록일']+' 게시)':'')+'.':'');if(D.synthetic)$('syn').appendChild(el('div',{'class':'scope'},'합성 데이터로 만든 시험 화면입니다. 실제 여론조사 값이 아닙니다.'));draw()})();
 </script></body></html>

@@ -44,7 +44,7 @@ def parse(blob):
     for ws in openpyxl.load_workbook(io.BytesIO(blob), data_only=True):
         R = [list(r) for r in ws.iter_rows(values_only=True)]; clean = lambda v: re.sub(r"\s", "", str(v or ""))
         head = [COL.get(clean(b) or clean(a), clean(b) or clean(a)) for a, b in zip(R[0], R[1])]
-        if head[0] != "등록번호" or not {"기관", "일자", "방식", "표본", "민주당", "국민의힘"} <= set(head): sys.exit(f"머리글이 달라졌음: {ws.title} {head}")
+        if head[0] != "등록번호" or not {"기관", "일자", "방식", "표본", "민주당", "국민의힘"} <= set(head): raise ValueError(f"머리글이 달라졌습니다: {ws.title}")
         for r in R[2:]:
             x = dict(zip(head, r)); i = clean(x["등록번호"])
             if not re.fullmatch(r"\d+", i):
@@ -65,23 +65,26 @@ def parse(blob):
     return P, V, bad
 
 def write(p, cols, rows):
+    if cols == VAL_COLS:                 # 올린 순서와 상관없이 같은 파일이 나오게 한다
+        ks = list(GROUPS); rows = sorted(rows, key=lambda r: (int(r["등록번호"]), ks.index(r["구분"]), GROUPS[r["구분"]].index(r["집단"]), ITEMS.index(r["항목"])))
     with open(p, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
 
-if __name__ == "__main__":
-    if len(sys.argv) > 1: blob, src = Path(sys.argv[1]).read_bytes(), {"글": Path(sys.argv[1]).name}
-    else: blob, src = latest()
-    P, V, bad = parse(blob); ids = {r["등록번호"] for r in P}
-    old = load() if (DATA/"polls.csv").exists() else ([], [])
-    keep = [r for r in old[1] if r["구분"] != "전체"]          # 직접 넣은 집단별 값
-    P += [r for r in old[0] if r["등록번호"] not in ids and any(k["등록번호"] == r["등록번호"] for k in keep)]
-    gone = {r["등록번호"] for r in old[0]}-{r["등록번호"] for r in P}
+def merge(blob, src):
+    """누적본으로 전국 값을 바꾸고, 결과표에서 옮긴 집단별 값은 남긴다. 새 조사 수를 돌려준다."""
+    P, V, bad = parse(blob); ids = {r["등록번호"] for r in P}; old = load()
+    keep = [r for r in old[1] if r["구분"] != "전체"]; kid = {r["등록번호"] for r in keep}
+    last = max(r["조사종료"] for r in P); was = max((r["조사종료"] for r in old[0]), default="")
+    if last < was: raise ValueError(f"지금 자료({was}까지)보다 오래된 파일입니다({last}까지)")
+    P += [r for r in old[0] if r["등록번호"] not in ids and r["등록번호"] in kid]; gone = {r["등록번호"] for r in old[0]}-{r["등록번호"] for r in P}
     P.sort(key=lambda r: (r["조사종료"], int(r["등록번호"]))); V = [{k: str(v) for k, v in r.items()} for r in V]+keep
-    for b in bad: print("건너뜀:", b)
-    if gone: print("원본에서 사라진 조사:", sorted(gone))
     err = check(P, V)
-    if err: sys.exit("점검 실패, 저장하지 않음\n"+"\n".join(err[:40]))
+    if err: raise ValueError("점검 실패: "+"; ".join(err[:10]))
     write(DATA/"polls.csv", POLL_COLS, P); write(DATA/"values.csv", VAL_COLS, V)
-    src |= {"주소": LIST, "sha256": hashlib.sha256(blob).hexdigest(), "조사수": len(P), "마지막 조사종료": P[-1]["조사종료"]}
+    src = src | {"주소": LIST, "sha256": hashlib.sha256(blob).hexdigest(), "조사수": len(P), "마지막 조사종료": last}
     (DATA/"source.json").write_text(json.dumps(src, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
-    print(src["글"], "조사", len(P), "건, 새로 들어온 조사", len(ids-{r["등록번호"] for r in old[0]}), "건")
+    return len(ids-{r["등록번호"] for r in old[0]}), [f"건너뜀 {b}" for b in bad]+([f"원본에서 사라진 조사 {sorted(gone)}"] if gone else [])
+
+if __name__ == "__main__":
+    blob, src = (Path(sys.argv[1]).read_bytes(), {"글": Path(sys.argv[1]).name}) if len(sys.argv) > 1 else latest()
+    n, notes = merge(blob, src); print(src["글"], "새로 들어온 조사", n, "건"); print(*notes, sep="\n")
