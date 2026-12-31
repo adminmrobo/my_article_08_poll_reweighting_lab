@@ -267,6 +267,72 @@
    }
   },
   {
+   "id": "lab:concept/self-employed-exit",
+   "type": "Concept",
+   "label": {
+    "ko": "40·50대 자영업자의 이탈",
+    "en": "self-employed-exit"
+   },
+   "page": "assembly_2028",
+   "anchor": "#s2",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-31",
+   "definition": {
+    "ko": "이미 투표하던 40·50대 자영업자 가운데 일부가 여당을 떠나 야당을 찍거나 기권한다고 놓은 조건이다. 크기는 가정이다."
+   }
+  },
+  {
+   "id": "lab:concept/honam-slump",
+   "type": "Concept",
+   "label": {
+    "ko": "전북·전남의 여당 부진",
+    "en": "honam-slump"
+   },
+   "page": "assembly_2028",
+   "anchor": "#s3",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-31",
+   "definition": {
+    "ko": "전북·전남에서 민주당 투표자 일부가 기권하거나 국민의힘이 아닌 다른 후보로 옮긴다고 놓은 조건이다. 크기는 가정이다."
+   }
+  },
+  {
+   "id": "lab:concept/vote-conversion",
+   "type": "Concept",
+   "label": {
+    "ko": "마음을 바꾼 표",
+    "en": "vote-conversion"
+   },
+   "page": "assembly_2028",
+   "anchor": "#cf",
+   "level": 2,
+   "status": "known",
+   "confidence": "low",
+   "coverage": "explained",
+   "domain": [
+    "stats"
+   ],
+   "match": [],
+   "auto": "manual-2026-12-31",
+   "definition": {
+    "ko": "한쪽에서 빠지고 다른 쪽에 더해져, 새로 투표한 표보다 후보 사이의 차이를 두 배로 바꾼다."
+   }
+  },
+  {
    "id": "lab:topic/poll-calibration",
    "type": "Topic",
    "label": {
@@ -434,6 +500,41 @@
    "p": "lab:relatedTo",
    "o": "lab:concept/synthetic-population",
    "anchor": "#persona",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/self-employed-exit",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#s2",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/honam-slump",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#s3",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/vote-conversion",
+   "p": "lab:broader",
+   "o": "lab:topic/poll-calibration",
+   "anchor": "#cf",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/self-employed-exit",
+   "p": "lab:relatedTo",
+   "o": "lab:concept/vote-conversion",
+   "anchor": "#s2",
+   "confidence": "low"
+  },
+  {
+   "s": "lab:concept/honam-slump",
+   "p": "lab:relatedTo",
+   "o": "lab:concept/vote-conversion",
+   "anchor": "#s3",
    "confidence": "low"
   }
  ]

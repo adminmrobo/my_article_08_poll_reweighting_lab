@@ -17,7 +17,7 @@
 | `X1_poll_reweighting.html` | 해설 페이지 v2.1 (사후층화 표 v1로 다시 계산, 외국어판은 아직 v0) — 보정법 다섯 단계 + 배경 문헌 + 가상 세계 설정·현실성 점검 + 프로그램 비교 결과 + 공표 점검표 (단일 HTML) |
 | `pollcal/` | 보정법 비교 프로그램 (Python). `python -m pollcal run` |
 | `results/results.json`, `results/benchmark.csv` | 프로그램 실행 결과 (7 시나리오 × 100번 × 방법 7). 해설 페이지가 이 파일을 그대로 싣는다 |
-| `assembly_2028.html` | 총선 시나리오 — 20·30대 투표율이 오르고 늘어난 표가 야당으로 갈 때 254개 선거구와 비례 46석 (조건부 계산) |
+| `assembly_2028.html` | 총선 시나리오 세 가지 — ① 20·30대 투표율 상승 ② 40·50대 자영업자 이탈 ③ 전북·전남의 여당 부진이 254개 선거구와 비례 46석에 주는 변화 (조건부 계산) |
 | `weekly.html` | 주간 여론조사 추이 지도 — 여심위 주요 데이터(2023-10-30부터, 전국 값)를 주별로 평균. 지역·성별·연령대 값은 아직 없음 |
 | `data/weekly/`, `scripts/weekly/` | 위 도구의 자료와 코드. 갱신: `python scripts/weekly/update.py && python scripts/weekly/test_weekly.py && python scripts/weekly/build_page.py` |
 | `process.html`, `docs/process_flow.gif`, `docs/process_flow.mp4` | 연구 절차 흐름도 (움직이는 페이지, 그림, 영상) |
@@ -28,8 +28,10 @@
 | `data/assembly/` | 2024년 총선 선거구별 후보 득표, 선거구별 연령 인구, 2026년 12월 여론조사, 지도 경로 |
 | `results/assembly_districts.csv`, `results/assembly_scenario.json` | 총선 시나리오 결과 |
 | `results/assembly_counterfactual.json`, `data/assembly/backtest_groups.csv`, `scripts/assembly_counterfactual.py` | 총선 시나리오의 반사실 비교와 과거 선거 시험 (2020→2024 총선, 2024 총선→2025 대선) |
+| `results/assembly_scenarios23.json`, `scripts/assembly_scenarios23.py`, `scripts/assembly_sections23.py` | 시나리오 2·3의 계산과 페이지 절 |
+| `data/assembly/gallup_groups_2026.csv`, `self_employed_202608.csv`, `honam_2026_*.csv`, `nec2024_pr_honam.csv` | 시나리오 2·3에 쓴 지지도·자영업자 수·2026년 지방선거·2024년 비례 표. 출처는 파일과 페이지에 적음. `scripts/prep_scenarios23.py`로 만듦 |
 | `results/persona_benefit_edu.json` | 가상 한국인의 학력 정보가 보정에 주는 이득 모의실험 |
-| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md` | 페르소나 검사 기록 |
+| `docs/persona_review_frame_v1.md`, `docs/persona_review_assembly_2028.md`, `docs/persona_review_2026-12-31.md`, `docs/persona_review_scenarios3.md` | 페르소나 검사 기록 |
 | `old/` | v0 페이지를 만들던 코드 |
 | `data/frame_v0_with_pastvote.csv` | 연령 6 × 성별 2 × 시도 17 × 2025 대선 지난 투표 5 = 1,020개 집단 |
 | `data/frame_v0_age_sex_prov_edu.csv` | 연령 6 × 성별 2 × 시도 17 × 학력 4 = 816개 집단 |
@@ -83,6 +85,7 @@ pip install numpy
 python scripts/build_frame_v1.py
 python scripts/assembly_scenario.py        # 약 1분
 python scripts/assembly_counterfactual.py  # 반사실 비교·과거 선거 시험
+python scripts/assembly_scenarios23.py     # 시나리오 2·3
 python scripts/persona_benefit_edu.py
 python scripts/make_frame_page.py && python scripts/make_assembly_page.py
 python kg/reapply.py
