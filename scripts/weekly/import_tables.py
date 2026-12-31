@@ -1,16 +1,12 @@
 """여심위에 등록된 결과표 PDF에서 지역·성별·연령대 정당 지지도를 옮긴다 (한국갤럽, 리얼미터).
 
-  python scripts/weekly/import_tables.py 17414.pdf 17416.pdf ...    파일 이름이 등록번호여야 한다
-
-이 스크립트는 파일을 내려받지 않는다. 검산에 걸리면 저장하지 않고 멈춘다.
+pipeline.py가 불러 쓴다. 파일을 내려받지 않고, 검산에 걸리면 값을 돌려주지 않는다.
   1. 표의 전체 값이 여심위 주요 데이터의 전국 값과 같은가
   2. 지역·성별·연령대 값을 가중 사례수로 평균하면 전체 값으로 돌아가는가
 """
-import re, subprocess, sys
+import hashlib, re, subprocess
 import pdfplumber
 from schema import *
-from aggregate import check, load
-from update import write
 SHOW = ["민주당", "국민의힘", "조국혁신당", "진보당", "개혁신당", "기타정당", "지지정당없음", "모름/무응답"]
 
 def group(s):
@@ -79,31 +75,49 @@ def gallup(path):
         out.append((*g, n, w, dict(zip(SHOW, v[:5]+[sum(v[5:lo]), v[lo+1], v[lo+2]]))))
     return out
 
-def verify(i, rows, nat, tol):
-    seen = [r[:2] for r in rows]; assert len(seen) == len(set(seen)), (i, "집단이 겹침")
-    T = next(r for r in rows if r[0] == "전체")
-    for k in ("민주당", "국민의힘", "조국혁신당", "진보당", "개혁신당", "지지정당없음"):
-        assert abs(T[4][k]-nat[k]) < .051, (i, k, "전국 값이 여심위 파일과 다름", T[4][k], nat[k])
-    assert {r[1] for r in rows if r[0] == "성별"} == set(GROUPS["성별"]) and {r[1] for r in rows if r[0] == "연령"} == set(GROUPS["연령"]), (i, "빠진 집단")
-    worst = 0
-    for kind in ("지역", "성별", "연령"):
-        R = [r for r in rows if r[0] == kind]; W = sum(r[3] for r in R); miss = 1-W/T[3]
-        for k in SHOW:
-            d = abs(sum(r[3]*r[4][k] for r in R)/W-T[4][k]); worst = max(worst, d if miss < .02 else 0)
-            assert d < tol+100*max(0, miss)*.6, (i, kind, k, "가중 평균이 전체와 다름", round(d, 2))
-    for r in rows: assert 97 <= sum(r[4].values()) <= 103, (i, r[:2], sum(r[4].values()))
-    return worst
+def need(ok, *msg):
+    if not ok: raise ValueError(" ".join(map(str, msg)))
 
-if __name__ == "__main__":
-    P, V = load(); meta = {r["등록번호"]: r for r in P}; new = []
-    for f in map(Path, sys.argv[1:]):
-        i = f.stem; p = meta[i]; fn, tol = (gallup, 1.0) if "갤럽" in p["기관"] else (realmeter, .4) if "리얼미터" in p["기관"] else sys.exit(f"{i}: 아직 읽는 법이 없는 기관 {p['기관']}")
-        rows = fn(f)
-        nat = {r["항목"]: float(r["값"]) for r in V if r["등록번호"] == i and r["구분"] == "전체"}
-        w = verify(i, rows, nat, tol); assert int(p["표본"]) == rows[0][2] or any(r[0] == "전체" and r[2] == int(p["표본"]) for r in rows), (i, "표본 수")
-        print(i, p["기관"], p["조사종료"], "집단", len(rows)-1, "개, 검산 최대 차이", round(w, 2), "%p")
-        new += [{"등록번호": i, "구분": k, "집단": g, "사례수": str(n), "항목": it, "값": str(v)} for k, g, n, _, x in rows if k != "전체" for it, v in x.items()]
-    ids = {r["등록번호"] for r in new}; V = [r for r in V if r["구분"] == "전체" or r["등록번호"] not in ids]+new
-    err = check(P, V)
-    if err: sys.exit("점검 실패, 저장하지 않음\n"+"\n".join(err[:30]))
-    write(DATA/"values.csv", VAL_COLS, V); print("저장", len(new), "값")
+def identify(path, P):
+    """결과표 안의 기관 이름과 조사 종료일로 여심위 조사 목록에서 등록번호를 찾는다."""
+    r = subprocess.run(["pdftotext", "-layout", "-l", "4", str(path), "-"], capture_output=True)
+    need(r.returncode == 0, "PDF로 열리지 않습니다")
+    t = r.stdout.decode("utf-8", "replace"); m = re.search(r"조사\s*기간\s*:?\s*([^\n]+)", t)
+    who = "한국갤럽" if "한국갤럽" in t[:6000] else "리얼미터" if "리얼미터" in t[:6000] else None
+    need(who, "한국갤럽이나 리얼미터 결과표가 아닙니다. 다른 기관은 읽는 법을 먼저 더해야 합니다"); need(m, "조사 기간을 찾지 못했습니다")
+    s = re.sub(r"\([월화수목금토일]\)", "", m[1]); y = mo = None; d = []
+    for part in re.split(r"[~∼-]", s)[:2]:
+        g = re.search(r"(?:(\d{4})년)?\s*(?:(\d{1,2})월)?\s*(\d{1,2})\s*일?", part.strip()); need(g, "조사 기간을 읽지 못했습니다:", m[1].strip())
+        y = int(g[1]) if g[1] else y; new = int(g[2]) if g[2] else mo
+        if mo and new < mo and not g[1]: y += 1
+        mo = new; d.append(f"{y:04d}-{mo:02d}-{int(g[3]):02d}")
+    hit = [p for p in P if who in p["기관"] and p["조사종료"] == d[-1] and p["조사시작"] == d[0]]
+    need(hit, f"{who} {d[0]}~{d[-1]} 조사가 여심위 주요 데이터에 없습니다. 최신 주요 데이터 엑셀을 함께 올려 주세요")
+    need(len(hit) == 1, f"{who} {d[-1]} 조사가 {len(hit)}건이라 하나로 정할 수 없습니다")
+    return hit[0], who
+
+def verify(i, rows, nat, sample, tol):
+    """검산. 어긋나면 ValueError, 통과하면 확인표에 실을 값을 돌려준다."""
+    seen = [r[:2] for r in rows]; need(len(seen) == len(set(seen)), "집단이 겹칩니다")
+    T = next((r for r in rows if r[0] == "전체"), None); need(T, "전체 줄이 없습니다"); need(T[2] == sample, f"표본 수가 다릅니다: 결과표 {T[2]}, 여심위 {sample}")
+    main = ("민주당", "국민의힘", "조국혁신당", "진보당", "개혁신당", "지지정당없음")
+    for k in main: need(k in nat and abs(T[4][k]-nat[k]) < .051, f"{k} 전국 값이 다릅니다: 결과표 {T[4][k]}, 여심위 {nat.get(k)}")
+    for kind in ("성별", "연령"): need({r[1] for r in rows if r[0] == kind} == set(GROUPS[kind]), f"{kind}에 빠진 집단이 있습니다")
+    out = {}
+    for kind in ("지역", "성별", "연령"):
+        R = [r for r in rows if r[0] == kind]; need(R, f"{kind} 표가 없습니다"); W = sum(r[3] for r in R); miss = max(0, 1-W/T[3]); out[kind] = 0
+        for k in SHOW:
+            d = abs(sum(r[3]*r[4][k] for r in R)/W-T[4][k]); out[kind] = max(out[kind], round(d, 2))
+            need(d < tol+100*miss*.6, f"{kind} 값을 평균하면 전체와 다릅니다: {k} {d:.2f}%p")
+    for r in rows: need(97 <= sum(r[4].values()) <= 103, f"{r[1]} 값의 합이 {sum(r[4].values()):.1f}%입니다")
+    return {"전국대조": {k: [T[4][k], nat[k]] for k in main}, "재현차이": out, "허용": tol}
+
+def read_table(path, P, V):
+    p, who = identify(path, P); i = p["등록번호"]; fn, tol = (gallup, 1.0) if who == "한국갤럽" else (realmeter, .4)
+    try: rows = fn(path)
+    except AssertionError as e: raise ValueError(f"표 모양이 달라져 읽지 못했습니다: {e}")
+    nat = {r["항목"]: float(r["값"]) for r in V if r["등록번호"] == i and r["구분"] == "전체"}
+    c = verify(i, rows, nat, int(p["표본"]), tol)
+    c |= {"파일": Path(path).name, "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "가중사례수": {r[1]: r[3] for r in rows if r[0] != "전체"}}
+    new = [{"등록번호": i, "구분": k, "집단": g, "사례수": str(n), "항목": it, "값": str(v)} for k, g, n, _, x in rows if k != "전체" for it, v in x.items()]
+    return p, new, c

@@ -19,7 +19,9 @@
 | `results/results.json`, `results/benchmark.csv` | 프로그램 실행 결과 (7 시나리오 × 100번 × 방법 7). 해설 페이지가 이 파일을 그대로 싣는다 |
 | `assembly_2028.html` | 총선 시나리오 세 가지 — ① 20·30대 투표율 상승 ② 40·50대 자영업자 이탈 ③ 전북·전남의 여당 부진이 254개 선거구와 비례 46석에 주는 변화 (조건부 계산) |
 | `weekly.html` | 주간 여론조사 추이 지도 — 여심위 주요 데이터(2023-10-30부터, 전국 값)를 주별로 평균. 지역·성별·연령대 값은 한국갤럽·리얼미터 결과표를 넣은 주만 있음 |
-| `data/weekly/`, `scripts/weekly/` | 위 도구의 자료와 코드. 갱신: `python scripts/weekly/update.py && python scripts/weekly/test_weekly.py && python scripts/weekly/build_page.py`. 결과표 PDF 넣기: `python scripts/weekly/import_tables.py 등록번호.pdf` |
+| `data/weekly/`, `scripts/weekly/` | 위 도구의 자료와 코드. 갱신: `python scripts/weekly/update.py && python scripts/weekly/test_weekly.py && python scripts/weekly/build_page.py`. |
+| `inbox/` | 여심위 주요 데이터 엑셀과 한국갤럽·리얼미터 결과표 PDF를 올리는 곳. 올리면 `.github/workflows/weekly.yml`이 검산하고 페이지를 갱신한다 (`inbox/README.md`) |
+| `weekly_check.html` | 결과표에서 옮긴 값을 조사별로 보여 주는 수치 확인표 |
 | `process.html`, `docs/process_flow.gif`, `docs/process_flow.mp4` | 연구 절차 흐름도 (움직이는 페이지, 그림, 영상) |
 | `data/raw/` | 원본 자료와 출처·해시 목록 (`data/raw/README.md`). `python scripts/verify_data.py`로 확인 |
 | `frame_v0.html` | 사후층화 표 v1 결과 페이지 (주소는 그대로, 외국어판은 아직 v0) |
