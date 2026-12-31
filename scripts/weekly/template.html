@@ -19,6 +19,7 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--panel)}tr.g.on td{background:
 <div id="syn"></div><div class="links"><a href="data/weekly/polls.csv">조사 목록 CSV</a><a href="data/weekly/values.csv">집단별 값 CSV</a><a href="assembly_2028.html">총선 시나리오</a><a href="index.html">연구실 첫 화면</a></div></div></header>
 <div class="bar1"><div class="wrap">
 <label>주 (조사 종료일 기준)<select id="wk"></select></label>
+<label>추이 기간<select id="rg"><option value="12">최근 12주</option><option value="52">최근 1년</option><option value="999">전체</option></select></label>
 <label>보는 값<select id="it"><option value="gap">국민의힘과 민주당의 차이</option><option>민주당</option><option>국민의힘</option><option>지지정당없음</option></select></label>
 <label>조사 방식<select id="md"><option>모든 방식</option><option>ARS</option><option>전화면접</option></select></label>
 <button class="chip" id="all">전국 보기</button></div></div>
@@ -38,11 +39,11 @@ tr.g{cursor:pointer}tr.g:hover td{background:var(--panel)}tr.g.on td{background:
 <footer><div class="wrap">글 · 안상선 ((주)M-Robo 대표) · AI 보조 제작 · 자료: 여심위 등록 여론조사 (조사별 등록번호와 출처는 위 표) · 선거구 경계: 오마이뉴스</div></footer><div id="tip" role="status"></div>
 <script>(function(){'use strict';
 var D=/*DATA*/null,M=/*MAP*/null,$=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',C={'민주당':'#2166c2','국민의힘':'#cf3a3a','지지정당없음':'#6b7485'},IT=Object.keys(C),
-S={w:D.weeks.length-1,it:'gap',md:'모든 방식',k:'전체',g:'전체'};
+S={w:D.weeks.length-1,it:'gap',md:'모든 방식',k:'전체',g:'전체',r:12};
 function el(t,a,x,svg){var e=svg?document.createElementNS(NS,t):document.createElement(t);for(var k in a||{})e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
 function rec(k,g,w){var a=((D.data[S.md]||{})[k]||{})[g];return a&&a[D.weeks[w]]||null}
 function val(r){if(!r)return null;if(S.it!=='gap')return r[S.it]?r[S.it].v:null;return r['민주당']&&r['국민의힘']?r['국민의힘'].v-r['민주당'].v:null}
-function md(d){return+d.slice(5,7)+'.'+ +d.slice(8,10)}function span(w){var a=new Date(D.weeks[w]+'T00:00:00Z'),b=new Date(+a+6*864e5).toISOString();return md(D.weeks[w])+'~'+md(b)}
+function md(d){return+d.slice(5,7)+'.'+ +d.slice(8,10)}function span(w){var a=new Date(D.weeks[w]+'T00:00:00Z'),b=new Date(+a+6*864e5).toISOString();return D.weeks[w].slice(0,4)+'. '+md(D.weeks[w])+'~'+md(b)}
 function mix(h,t){var n=parseInt(h.slice(1),16),z=[n>>16,n>>8&255,n&255],o=[238,240,244];return'rgb('+z.map(function(v,i){return Math.round(o[i]+(v-o[i])*t)}).join()+')'}
 function gapTxt(v){return Math.abs(v)<.05?'같음':(v>0?'국힘 +':'민주 +')+Math.abs(v).toFixed(1)}
 function show(v){return S.it==='gap'?gapTxt(v):v.toFixed(1)+'%'}
@@ -55,23 +56,23 @@ function pick(k,g){S.k=k;S.g=g;draw()}
 function map(){var s=$('map'),any=false;s.textContent='';var L=[];Object.keys(M).forEach(function(n){var m=mreg(n),v=val(m[1]),p=el('path',{d:M[n].d,tabindex:0,role:'button','aria-label':m[0]+' '+(v==null?'자료 없음':show(v))},null,1);if(v==null)p.setAttribute('class','no');else{any=true;p.setAttribute('fill',color(v))}if(S.k==='지역'&&S.g===m[0])p.classList.add('sel');
  p.addEventListener('click',function(){pick('지역',m[0])});p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick('지역',m[0])}});['pointermove','focus'].forEach(function(t){p.addEventListener(t,function(e){tp(e,info(m[0],m[1]))})});['pointerleave','blur'].forEach(function(t){p.addEventListener(t,th)});s.appendChild(p);L.push([n,v])});
  L.forEach(function(z){var c=M[z[0]],dy=z[0]==='인천·경기'?52:0,dx=z[0]==='인천·경기'?24:0;var short=z[0]==='대전·세종·충청'?'충청':z[0]==='부산·울산·경남'?'부울경':z[0];s.appendChild(el('text',{x:c.x+dx,y:c.y+dy-(z[1]==null?-4:4)},short,1));if(z[1]!=null)s.appendChild(el('text',{x:c.x+dx,y:c.y+dy+13,'class':'v'},show(z[1]),1))});
- var N=$('mapnote');N.textContent='';if(!any)N.appendChild(el('p',{'class':'none'},'이 주에는 지역별 표가 들어온 조사가 아직 없습니다. 전국 추이는 옆에서 볼 수 있습니다.'));
+ var N=$('mapnote');N.textContent='';if(!any)N.appendChild(el('p',{'class':'none'},'이 주에는 지역별 표가 들어온 조사가 없습니다. 여심위가 매주 올리는 주요 데이터 파일에는 전국 값만 있고, 지역·성별·연령대 값은 조사별 결과표에만 있습니다.'));
  var G=$('leg');G.textContent='';(S.it==='gap'?[[-40,'민주 +40'],[-20,'+20'],[0,'같음'],[20,'+20'],[40,'국힘 +40']]:[[10,'10%'],[25,'25%'],[45,'45%'],[65,'65% 이상']]).forEach(function(z){var q=el('span'),i=el('i');i.style.background=color(z[0]);q.appendChild(i);q.appendChild(document.createTextNode(z[1]));G.appendChild(q)});
  $('maphow').textContent=S.it==='gap'?'붉을수록 국민의힘이, 푸를수록 민주당이 앞섭니다. 단위는 %p입니다.':'색이 진할수록 '+(S.it==='지지정당없음'?'지지하는 정당이 없다는 응답':S.it+' 지지율')+'이 높습니다.'}
 function chg(o){return!o||o.d==null?'비교할 조사 없음':'전주 대비 '+sg(o.d)+'%p'+(Math.abs(o.d)>o.de?'*':'')+' ('+o.dc+'개 조사끼리)'}
 function line(){var r=rec(S.k,S.g,S.w);$('gt').textContent=(S.g==='전체'?'전국':S.g)+' 추이';var T=$('stats');T.textContent='';IT.forEach(function(i){var d=el('div'),o=r&&r[i];d.appendChild(el('b',{},o?o.v.toFixed(1)+'%':'–'));var n=el('span'),k=el('i',{'class':'key'});k.style.background=C[i];n.appendChild(k);n.appendChild(document.createTextNode(i));d.appendChild(n);d.appendChild(el('br'));d.appendChild(el('span',{},o?chg(o):'자료 없음'));T.appendChild(d)});
- var B=$('linebox'),W=560,H=300,l=36,rr=84,t=12,b=30;B.textContent='';var pts={},mx=0,has=0;IT.forEach(function(i){pts[i]=D.weeks.map(function(_,w){var q=rec(S.k,S.g,w);return q&&q[i]?q[i]:null});pts[i].forEach(function(o){if(o){has++;mx=Math.max(mx,o.v+o.e)}})});
+ var B=$('linebox'),W=560,H=300,l=36,rr=84,t=12,b=30;B.textContent='';var F=Math.max(0,Math.min(S.w-S.r+1,D.weeks.length-S.r)),TT=Math.min(D.weeks.length,F+S.r),WK=D.weeks.slice(F,TT),pts={},mx=0,has=0;IT.forEach(function(i){pts[i]=WK.map(function(_,w){var q=rec(S.k,S.g,F+w);return q&&q[i]?q[i]:null});pts[i].forEach(function(o){if(o){has++;mx=Math.max(mx,o.v+o.e)}})});
  $('lleg').textContent='';if(!has){B.appendChild(el('p',{'class':'none'},'이 집단의 값이 들어온 조사가 아직 없습니다.'));return}mx=Math.ceil(mx/10)*10;
- var s=el('svg',{id:'line',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':$('gt').textContent+' 선그림, 같은 값은 아래 표에 있음'},null,1),n=D.weeks.length,x=function(w){return n<2?(l+W-rr)/2:l+14+(W-l-rr-14)*w/(n-1)},y=function(v){return H-b-(H-b-t)*v/mx};
+ var s=el('svg',{id:'line',viewBox:'0 0 '+W+' '+H,role:'img','aria-label':$('gt').textContent+' 선그림, 같은 값은 아래 표에 있음'},null,1),n=WK.length,x=function(w){return n<2?(l+W-rr)/2:l+14+(W-l-rr-14)*w/(n-1)},y=function(v){return H-b-(H-b-t)*v/mx};
  for(var v=0;v<=mx;v+=mx>50?20:10){s.appendChild(el('line',{x1:l,x2:W-rr,y1:y(v),y2:y(v),stroke:'#e3e7ee'},null,1));s.appendChild(el('text',{x:l-7,y:y(v)+4,'text-anchor':'end'},v,1))}
- var st=Math.ceil(n/6);D.weeks.forEach(function(d,w){if((n-1-w)%st===0)s.appendChild(el('text',{x:x(w),y:H-9,'text-anchor':'middle'},md(d)+'~',1))});
- var hl=el('line',{x1:x(S.w),x2:x(S.w),y1:t,y2:H-b,stroke:'#aeb7c6','stroke-dasharray':'3 3'},null,1);s.appendChild(hl);var ends=[];
+ var st=Math.ceil(n/6);WK.forEach(function(d,w){if((n-1-w)%st===0)s.appendChild(el('text',{x:x(w),y:H-9,'text-anchor':'middle'},(n>30?d.slice(2,4)+'.'+ +d.slice(5,7)+'월':md(d)+'~'),1))});
+ var sw=S.w-F,hl=el('line',{x1:x(sw),x2:x(sw),y1:t,y2:H-b,stroke:'#aeb7c6','stroke-dasharray':'3 3'},null,1);s.appendChild(hl);var ends=[];
  IT.forEach(function(i){var run=[],flush=function(){if(!run.length)return;if(run.length>1){s.appendChild(el('path',{d:'M'+run.map(function(z){return x(z[0])+' '+y(z[1].v+z[1].e)}).concat(run.slice().reverse().map(function(z){return x(z[0])+' '+y(Math.max(0,z[1].v-z[1].e))})).join('L')+'Z',fill:C[i],'fill-opacity':.1},null,1));s.appendChild(el('path',{d:'M'+run.map(function(z){return x(z[0])+' '+y(z[1].v)}).join('L'),fill:'none',stroke:C[i],'stroke-width':2,'stroke-linejoin':'round'},null,1))}
   run.forEach(function(z){if(n<=16||run.length===1)s.appendChild(el('circle',{cx:x(z[0]),cy:y(z[1].v),r:4,fill:C[i],stroke:'#fff','stroke-width':2},null,1))});run=[]};
   pts[i].forEach(function(o,w){if(o)run.push([w,o]);else flush()});flush();for(var w=n-1;w>=0&&!pts[i][w];w--);if(w>=0)ends.push([y(pts[i][w].v)+4,i])});
  ends.sort(function(a,b){return a[0]-b[0]});ends.forEach(function(z,j){if(j&&z[0]-ends[j-1][0]<15)z[0]=ends[j-1][0]+15;s.appendChild(el('text',{x:W-rr+8,y:z[0],'class':'end'},z[1]==='지지정당없음'?'무당층':z[1],1))});
  var hit=el('rect',{x:l,y:0,width:W-l-rr+10,height:H,fill:'transparent'},null,1),near=function(e){var q=s.getBoundingClientRect(),px=(e.clientX-q.left)*W/q.width,bst=0;for(var w=0;w<n;w++)if(Math.abs(x(w)-px)<Math.abs(x(bst)-px))bst=w;return bst};
- hit.addEventListener('pointermove',function(e){var w=near(e);hl.setAttribute('x1',x(w));hl.setAttribute('x2',x(w));tp(e,info(span(w),rec(S.k,S.g,w)).replace('지역별 ',''))});hit.addEventListener('pointerleave',function(){hl.setAttribute('x1',x(S.w));hl.setAttribute('x2',x(S.w));th()});hit.addEventListener('click',function(e){S.w=near(e);th();draw()});s.appendChild(hit);B.appendChild(s);
+ hit.addEventListener('pointermove',function(e){var w=near(e);hl.setAttribute('x1',x(w));hl.setAttribute('x2',x(w));tp(e,info(span(F+w),rec(S.k,S.g,F+w)).replace('지역별 ',''))});hit.addEventListener('pointerleave',function(){hl.setAttribute('x1',x(sw));hl.setAttribute('x2',x(sw));th()});hit.addEventListener('click',function(e){S.w=F+near(e);th();draw()});s.appendChild(hit);B.appendChild(s);
  IT.forEach(function(i){var q=el('span'),k=el('i',{'class':'key'});k.style.cssText='width:16px;height:3px;vertical-align:4px;background:'+C[i];q.appendChild(k);q.appendChild(document.createTextNode(i));$('lleg').appendChild(q)})}
 function table(){var T=$('tb');T.textContent='';var h=el('tr');['집단','민주당','전주 대비','국민의힘','전주 대비','지지정당없음','차이','응답'].forEach(function(z,i){h.appendChild(el('th',i?{'class':'n'}:{},z))});T.appendChild(h);var miss=[];
  ['전체','성별','연령','지역'].forEach(function(k){D.groups[k].forEach(function(g){var r=rec(k,g,S.w);if(!r){if(k!=='지역')miss.push(g);return}var tr=el('tr',{'class':'g'+(S.k===k&&S.g===g?' on':'')}),a=el('td'),bt=el('button',{type:'button'},g==='전체'?'전국':g);a.appendChild(bt);tr.appendChild(a);
@@ -79,6 +80,6 @@ function table(){var T=$('tb');T.textContent='';var h=el('tr');['집단','민주
  if(miss.length){var tr=el('tr'),td=el('td',{colspan:8},'이 주에 자료가 없는 집단: '+miss.join(', '));tr.appendChild(td);T.appendChild(tr)}}
 function polls(){var T=$('pl');T.textContent='';var h=el('tr');['등록번호','조사기관','의뢰','조사 기간','방식','표본','나눈 표'].forEach(function(z){h.appendChild(el('th',{},z))});T.appendChild(h);D.polls.filter(function(p){return p['주']===D.weeks[S.w]&&(S.md==='모든 방식'||p['계열']===S.md)}).forEach(function(p){var tr=el('tr');[p['등록번호'],p['기관'],p['의뢰'],md(p['조사시작'])+'~'+md(p['조사종료']),p['방식'],(+p['표본']).toLocaleString()+'명'+'',p['구분'].join(', ')].forEach(function(z){tr.appendChild(el('td',{},z))});tr.title=p['출처'];T.appendChild(tr)})}
 function draw(){$('wk').value=S.w;map();line();table();polls()}
-D.weeks.forEach(function(_,w){$('wk').insertBefore(el('option',{value:w},span(w)),$('wk').firstChild)});$('wk').onchange=function(){S.w=+this.value;draw()};$('it').onchange=function(){S.it=this.value;draw()};$('md').onchange=function(){S.md=this.value;draw()};$('all').onclick=function(){pick('전체','전체')};
-$('asof').textContent=D.asof+'까지 조사를 마친 '+D.polls.length+'건을 담았습니다.';if(D.synthetic)$('syn').appendChild(el('div',{'class':'scope'},'합성 데이터로 만든 시험 화면입니다. 실제 여론조사 값이 아닙니다.'));draw()})();
+D.weeks.forEach(function(_,w){$('wk').insertBefore(el('option',{value:w},span(w)),$('wk').firstChild)});$('wk').onchange=function(){S.w=+this.value;draw()};$('rg').onchange=function(){S.r=+this.value;draw()};$('it').onchange=function(){S.it=this.value;draw()};$('md').onchange=function(){S.md=this.value;draw()};$('all').onclick=function(){pick('전체','전체')};
+$('asof').textContent=D.asof+'까지 조사를 마친 '+D.polls.length.toLocaleString()+'건을 담았습니다.'+(D.source?' 원본: 여심위 "'+D.source['글']+'" ('+D.source['등록일']+' 게시).':'');if(D.synthetic)$('syn').appendChild(el('div',{'class':'scope'},'합성 데이터로 만든 시험 화면입니다. 실제 여론조사 값이 아닙니다.'));draw()})();
 </script></body></html>

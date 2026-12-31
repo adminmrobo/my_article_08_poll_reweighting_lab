@@ -15,6 +15,9 @@ class T(unittest.TestCase):
         self.assertEqual(d["2026-12-07"]["민주당"]["v"], 41)      # (평균(30,34)+50)/2
         x = d["2026-12-14"]["민주당"]; self.assertEqual((x["v"], x["d"], x["dc"]), (22.5, 3, 1))   # 가만 비교: 35-32
         self.assertAlmostEqual(d["2026-12-07"]["민주당"]["e"], 1.96*((((30*70+34*66)/1000/4)+2.5)/4)**.5, 2)
+    def test_dates(self):
+        from update import dates
+        for a, b in {"23.10.31.~11.02.": ("2023-10-31", "2023-11-02"), "23.10.29..~30.": ("2023-10-29", "2023-10-30"), "25.12.31./26.01.02.": ("2025-12-31", "2026-01-02"), "25.01.02.": ("2025-01-02",)*2, "24.12.29.~31.": ("2024-12-29", "2024-12-31")}.items(): self.assertEqual(dates(a), b)
     def test_stored(self):
         p, v = load(); self.assertEqual(check(p, v), []); self.assertEqual(week("2026-12-27"), "2026-12-21")
 if __name__ == "__main__": unittest.main()
