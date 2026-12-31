@@ -6,6 +6,8 @@ M = list(csv.DictReader(open(ROOT/"data/raw/MANIFEST.csv", encoding="utf-8-sig")
 R = J["results"]; d = lambda k: (R[k]["district"]["더불어민주당"], R[k]["district"]["국민의힘"]); B = J["persona_benefit"]; e = E["edu_effect"]["0.3"]["mae"]
 gu, ga = C["gap_uniform_turnout"]["이재명"], C["gap_age_turnout"]["이재명"]; z = d("2024년 득표|없음|전부 야당"); t = d("2024년 득표|+10%p|전부 야당"); p = d("2026년 12월 여론|없음|전부 야당")
 mxd = max(abs(R[k]["district"]["국민의힘"]-J["results_persona"][k]["district"]["국민의힘"]) for k in R if not k.startswith("12월"))
+K = json.loads((ROOT/"results/assembly_scenarios23.json").read_text(encoding="utf-8")); g2, gp = "2024년 득표", "2026년 12월 여론"; dm = lambda T, s, k: T[s][k]["opp_mean"]-T[s]["기준"]["opp_mean"]
+s2a, s2b = (round(dm(K["scenario2"], s, "10% 이탈")) for s in (g2, gp)); s24 = round(dm(K["scenario2"], g2, "2024년 3월→2026년 12월")); lost = sum(10-K["scenario3"][g2]["지지 이탈 20%"]["honam"][q]["더불어민주당"] for q in ("전북특별자치도", "전라남도")); pgap = max(abs(K["compare"][s][k]["opp_mean"]-K["compare_persona"][s][k]["opp_mean"]) for s in (g2, gp) for k in "123")
 a4, a2 = B["전국 한 값"]["mae_pp"], B["가상 한국인 시군구(252)"]["mae_pp"]
 # id, 행, 열, 종류(data/work/judge/out), 제목, 카드 글, 설명, 파일
 N = [
@@ -25,9 +27,14 @@ N = [
 ("cf",7,3,"judge","과거 선거도 맞힐까?","확실하지 않음",f"같은 계산을 2024년 총선과 2025년 대선에 써 보았습니다. 투표율을 넣어도 확실히 더 잘 맞지는 않았습니다. 그래서 투표율, 마음의 변화, 다른 세대의 맞대응을 하나씩 바꿔 비교한 결과를 함께 실었습니다.",["scripts/assembly_counterfactual.py","results/assembly_counterfactual.json"]),
 ("src2",8,2,"judge","출처 원문과 같을까?","예: 1곳은 원문 못 찾음","기사로 옮겨 적은 수치를 선관위, 조사기관, 방송사 자료와 대조했습니다. 고칠 값은 없었습니다. 2024년 비례대표 출구조사는 방송사 원문을 찾지 못해 기사 출처로 남겼습니다.",["data/raw/web/web_values.csv","docs/persona_review_assembly_2028.md"]),
 ("hyp",8,3,"judge","20·30대 여론이 바뀌었나?","아직 답할 수 없음","한국갤럽 11월과 12월 자료를 견주었습니다. 20·30대 여성의 여당 지지가 줄어든 듯하지만, 여러 집단을 함께 비교한 점을 반영하면 우연일 가능성을 지울 수 없었습니다. 확인된 결과가 아니라 가설로만 실었습니다.",["data/assembly/gallup_monthly_party_2026.csv"]),
-("pub",9,2,"out","공개하기","페이지·코드·자료 모두","결과 페이지 두 개와 코드, 원본 자료를 저장소에 올렸습니다. 여론조사나 당선 예측이 아니라 조건을 정한 계산이라는 안내를 맨 위에 두었습니다. 확실하지 않다고 나온 두 확인도 숨기지 않고 결론에 적었습니다.",["frame_v0.html","assembly_2028.html"])]
-G = [("src","rev"),("src","cnt"),("src","age"),("rev","frm"),("cnt","frm"),("cnt","ben"),("age","ben"),("age","bas"),("frm","q1"),("bas","q2"),("q1","fix"),("q2","add"),("add","sea"),("fix","chk"),("ben","chk"),("sea","chk"),("sea","cf"),("chk","src2"),("cf","hyp"),("src2","pub"),("hyp","pub")]
-LAB = {"q1>fix": "아니오", "q2>add": "예", "chk>src2": "예", "src2>pub": "예", "hyp>pub": "한계로 적음"}
+("s2",9,1,"work","시나리오 2 계산하기","40·50대 자영업자의 이탈",f"40·50대 자영업자 수에 나이별 투표율을 곱해 투표자를 구했습니다. 그중 10%가 여당에서 야당으로 옮긴다고 놓으면 야당 지역구가 {s2a}~{s2b}석 늘어납니다. 10%는 가정한 크기입니다.",["scripts/assembly_scenarios23.py","data/assembly/self_employed_202608.csv","data/assembly/gallup_groups_2026.csv"]),
+("s3",9,2,"work","시나리오 3 계산하기","전북·전남의 여당 부진",f"민주당 투표자가 기권하거나 국민의힘이 아닌 다른 후보로 옮긴다고 놓았습니다. 20%가 옮겨도 당선 정당이 바뀌는 곳은 20곳 가운데 {lost}곳입니다. 2026년 지방선거 결과도 함께 살폈습니다.",["scripts/assembly_scenarios23.py","data/assembly/honam_2026_governor.csv","data/assembly/honam_2026_mayor.csv"]),
+("q3",10,1,"judge","자영업자가 정말 떠났을까?","2024년과 견주면 뚜렷하지 않음",f"한국갤럽에서 자영업자의 민주당 지지는 2026년 4월 이후 크게 내려갔지만, 2024년 총선 직전과는 비슷했습니다. 총선 직전부터의 변화만 넣으면 야당은 {s24}석쯤만 늘어납니다. 40·50대 자영업자만 따로 센 자료는 찾지 못했습니다.",["data/assembly/gallup_groups_2026.csv","results/assembly_scenarios23.json"]),
+("q4",10,2,"judge","가상 한국인으로도 같을까?",f"예: 많아야 {pgap:.1f}석 차이","선거구의 나이 구성을 NVIDIA 가상 한국인으로 바꾸어 다시 계산했습니다. 결과가 비슷한 것은 가상 한국인을 공식 통계에 맞추어 만들었기 때문입니다. 내용을 전하는 데는 도움이 되지만, 예측의 정확도를 높이는 효과는 기대하기 어렵습니다.",["results/assembly_scenarios23.json","data/persona/persona_examples.csv"]),
+("rv2",11,2,"work","가상 독자 다시 점검","11가지를 고침","세 시나리오를 넣은 페이지를 독자 6명이 읽는다고 가정하고 다시 점검했습니다. 가정한 크기를 여론조사에서 본 값처럼 적은 곳과, 자영업자의 표가 더 무거운 것처럼 읽히는 결론을 고쳤습니다. 실제 독자에게 물은 조사는 아닙니다.",["docs/persona_review_scenarios3.md"]),
+("pub",12,2,"out","공개하기","페이지·코드·자료 모두","결과 페이지 두 개와 코드, 원본 자료를 저장소에 올렸습니다. 여론조사나 당선 예측이 아니라 조건을 정한 계산이라는 안내를 맨 위에 두었습니다. 확실하지 않다고 나온 확인 세 가지도 숨기지 않고 결론에 적었습니다.",["frame_v0.html","assembly_2028.html"])]
+G = [("src","rev"),("src","cnt"),("src","age"),("rev","frm"),("cnt","frm"),("cnt","ben"),("age","ben"),("age","bas"),("frm","q1"),("bas","q2"),("q1","fix"),("q2","add"),("add","sea"),("fix","chk"),("ben","chk"),("sea","chk"),("sea","cf"),("chk","src2"),("cf","hyp"),("src2","s2"),("src2","s3"),("s2","q3"),("s2","q4"),("s3","q4"),("q3","rv2"),("q4","rv2"),("hyp","rv2"),("rv2","pub")]
+LAB = {"q1>fix": "아니오", "q2>add": "예", "chk>src2": "예", "src2>s3": "예", "q4>rv2": "예", "hyp>rv2": "한계로 적음"}
 KIND = {"data": "자료", "work": "작업", "judge": "확인", "out": "공개"}
 cards = "".join(f'<button class="nd {k}" id="n-{i}" data-i="{j}" style="grid-row:{r};grid-column:{c}"><small>{j+1}. {KIND[k]}</small><b>{ti}</b><span>{su}</span></button>' for j, (i, r, c, k, ti, su, de, fi) in enumerate(N))
 SRC = {"weidkadf/elected28": "elected28 정리 자료 (GitHub)", "OhmyNews": "오마이뉴스 선거구 지도 (GitHub)", "data.go.kr": "중앙선거관리위원회 (공공데이터포털)", "huggingface.co": "NVIDIA (Hugging Face)"}
@@ -43,13 +50,13 @@ html = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name
 @media(max-width:720px){{.gr{{grid-template-columns:1fr;gap:26px;padding:0 6px}}.nd{{grid-row:auto!important;grid-column:1!important;min-height:0}}.cap p{{font-size:15px;line-height:1.6;min-height:6.4em}}}}
 body.cap-mode header p,body.cap-mode header .links,body.cap-mode .ctr,body.cap-mode .cap .f,body.cap-mode .after,body.cap-mode footer{{display:none}}body.cap-mode .cap{{position:static}}body.cap-mode *{{transition:none!important}}
 </style></head><body><header><div class="wrap"><div class="byline">여론조사 보정 연구실</div><h1>연구는 이런 순서로 진행했습니다</h1><p class="byline">글 · 안상선 ((주)M-Robo 대표) · AI 보조 제작 · 2026-12-30 (2026-12-31 고침)</p>
-<p>사후층화 표를 고치고 총선 시나리오를 계산하기까지의 {len(N)}단계입니다. 재생을 누르면 한 단계씩 나아가고, 상자를 누르면 그 단계로 바로 갑니다. 점선 상자는 계산이 맞는지 멈춰 서서 확인한 곳입니다. 답이 "아니오"나 "확실하지 않음"인 곳도 그대로 적었습니다.</p>
+<p>사후층화 표를 고치고 총선 시나리오 세 가지를 계산하기까지의 {len(N)}단계입니다. 재생을 누르면 한 단계씩 나아가고, 상자를 누르면 그 단계로 바로 갑니다. 점선 상자는 계산이 맞는지 멈춰 서서 확인한 곳입니다. 답이 "아니오"나 "확실하지 않음"인 곳도 그대로 적었습니다.</p>
 <div class="links"><a href="frame_v0.html">사후층화 표</a><a href="assembly_2028.html">총선 시나리오</a><a href="docs/process_flow.gif">움직이는 그림(GIF)</a><a href="docs/process_flow.mp4">영상(MP4)</a></div></div></header>
 <section><div class="wrap"><div class="stage"><div class="gr" id="gr"><svg id="ed" aria-hidden="true"></svg>{cards}</div></div>
 <div class="cap"><b id="ct"></b><p id="cd" aria-live="polite"></p><div class="f" id="cf"></div><div class="ctr"><button class="chip" id="play">멈춤</button><button class="chip" id="prev">이전</button><button class="chip" id="next">다음</button><input type="range" id="rg" min="0" max="{len(N)-1}" step="1" value="0" aria-label="단계"></div></div></div></section>
 <section class="after"><div class="wrap"><h2>쓴 자료는 모두 저장소에 있습니다</h2><p>원본 파일과 가공한 파일을 함께 두었습니다. <code>python scripts/verify_data.py</code>를 실행하면 원본에서 가공 자료를 다시 만들어 저장된 값과 같은지 확인합니다.</p>
 <div class="tw"><table><thead><tr><th>자료</th><th>출처</th><th>이용 조건</th><th class="n">크기</th></tr></thead><tbody>{raw}</tbody></table></div>
-<p>NVIDIA 원자료는 약 2GB로 저장소에 넣기에 너무 커서, 100만 행을 센 집계표와 그때 쓴 코드를 넣었습니다. 이해를 돕기 위해 차례대로 그렸지만 실제로는 함께 진행한 단계도 있고, 14~16번은 처음 공개한 뒤에 더한 확인입니다. 휴대전화에서는 갈라지는 길을 번호 순서대로 한 줄로 보여 줍니다.</p><p>이용 조건이 "명시 없음"인 자료가 {nolic}건 있습니다. 다시 쓰려면 원래 만든 곳에 먼저 확인하세요.</p></div></section>
+<p>NVIDIA 원자료는 약 2GB로 저장소에 넣기에 너무 커서, 100만 행을 센 집계표와 그때 쓴 코드를 넣었습니다. 이해를 돕기 위해 차례대로 그렸지만 실제로는 함께 진행한 단계도 있고, 14번부터 21번까지는 처음 공개한 뒤에 더한 확인과 작업입니다. 휴대전화에서는 갈라지는 길을 번호 순서대로 한 줄로 보여 줍니다.</p><p>이용 조건이 "명시 없음"인 자료가 {nolic}건 있습니다. 다시 쓰려면 원래 만든 곳에 먼저 확인하세요.</p></div></section>
 <script>var N={json.dumps([[n[0], n[4], n[6], n[7]] for n in N], ensure_ascii=False)},G={json.dumps(G)},LB={json.dumps(LAB, ensure_ascii=False)};
 """+r"""
 (function(){'use strict';var fol=false,$=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',cur=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches&&innerWidth>720,t0=0,DUR=3800,MOVE=900,E=[],ix={};N.forEach(function(n,i){ix[n[0]]=i});
