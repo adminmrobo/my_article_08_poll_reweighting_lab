@@ -20,7 +20,7 @@ P23 = {int(k): v for k, v in POLL["kosis2023_age5"].items()}; SE = {r["나이"]:
 num = {a: 1000*(int(SE[a]["고용원이 있는 자영업자(천 명)"])+int(SE[a]["고용원이 없는 자영업자(천 명)"])) for a in ("40대", "50대")}
 pop = {"40대": P23[40]+P23[45], "50대": P23[50]+P23[55]}; share = {a: num[a]/pop[a] for a in num}
 TV = {(r["집단"], r["항목"]): float(r["값"])/100 for r in rd(ROOT/"data/raw/web/web_values.csv") if r["종류"] == "투표율"}
-w4, w5 = (TV[(a, "2024 총선")]*share[a] for a in ("40대", "50대")); M = E*(S[:, 2]*w4+S[:, 3]*w5)
+w4, w5 = (TV[(a, "2024 총선")]*share[a] for a in ("40대", "50대")); M = E*(S[:, 2]*w4+S[:, 3]*w5); SP = G["S_sgg"]      # SP: NVIDIA 가상 한국인을 시군구별로 센 나이 비율
 GL = {(r["월"], r["집단"]): r for r in rd(D/"gallup_groups_2026.csv")}
 rul_ = lambda m, k: sum(int(GL[(m, k)][p]) for p in ("민주당", "조국혁신당", "진보당")); opp_ = lambda m, k: sum(int(GL[(m, k)][p]) for p in ("국민의힘", "개혁신당"))
 OBS = dict(leave=(rul_("2026-04", "자영업")-rul_("2026-12", "자영업"))/100); OBS["to_opp"] = (opp_("2026-12", "자영업")-opp_("2026-04", "자영업"))/100/OBS["leave"]
@@ -28,9 +28,10 @@ OBS = dict(leave=(rul_("2026-04", "자영업")-rul_("2026-12", "자영업"))/100
 OB24 = dict(leave=(rul_("2024-03", "자영업")-rul_("2026-12", "자영업"))/100); OB24["to_opp"] = (opp_("2026-12", "자영업")-opp_("2024-03", "자영업"))/100/OB24["leave"]
 # ── 2. 한 번에 계산하는 함수 ─────────────────────────
 PRH = {r["시도"]: (int(r["더불어민주연합"]), int(r["조국혁신당"])) for r in rd(D/"nec2024_pr_honam.csv")}
-def state(s, d=(0, 0), l=lam, c=0., g=1., t=0., x=0., reg=JB2, noise=0):
-    r, o = G["shift"](s, noise); A = E*(S[:, 0]*d[0]+S[:, 1]*d[1]); r = r+(1-l)*A; o = o+l*A; th = third.copy()
-    m = np.minimum(M*c, r); r = r-m; o = o+g*m
+def state(s, d=(0, 0), l=lam, c=0., g=1., t=0., x=0., reg=JB2, noise=0, ages=None):
+    Q, M_ = (S, M) if ages is None else (ages, E*(ages[:, 2]*w4+ages[:, 3]*w5))
+    r, o = G["shift"](s, noise); A = E*(Q[:, 0]*d[0]+Q[:, 1]*d[1]); r = r+(1-l)*A; o = o+l*A; th = third.copy()
+    m = np.minimum(M_*c, r); r = r-m; o = o+g*m
     on = np.isin(SIDO, reg); b = np.where(on, np.minimum(t*E, r), 0); r = r-b; mv = np.where(on, x*r, 0); r = r-mv; th = th+mv
     w = np.where((o > r) & (o > th), 1, np.where(r > th, 0, 2)); return w, r, o, th, m, b, mv, A
 def pr(s, z, l, g, x, reg):
@@ -72,8 +73,12 @@ H26 = rd(D/"honam_2026_governor.csv"); T26 = {r["시도"]: round(100*int(r["투�
 # ── 4. 세 시나리오 나란히 ─────────────────────────
 QA = {"기준": dict(), "1": dict(d=(.10, .10)), "2": dict(c=.10), "3": dict(t=.10, x=.20), "모두": dict(d=(.10, .10), c=.10, t=.10, x=.20)}
 RA = {a: {n: case(s, **k) for n, k in QA.items()} for a, s in ST.items()}
+RP = {a: {n: case(s, **{**k, "ages": SP}) for n, k in QA.items() if n in "123"} for a, s in ST.items()}      # 같은 조건, 나이 비율만 가상 한국인
+for a, s in ST.items():
+    for n in RP[a]: RP[a][n]["winner_diff"] = int((state(s, **QA[n])[0] != state(s, **{**QA[n], "ages": SP})[0]).sum())
+per_err = dict(age2030=round(100*float(np.abs(SP[:, :2].sum(1)-S[:, :2].sum(1)).mean()), 2), age4050=round(100*float(np.abs(SP[:, 2:4].sum(1)-S[:, 2:4].sum(1)).mean()), 2))
 out = dict(version="2026-12-31", kind="조건부 시나리오 계산. 여론조사도 당선 예측도 아님", lam=lam, self_employed=dict(number=num, share={a: round(100*v, 1) for a, v in share.items()}, voters=int(M.sum()), w40=w4, w50=w5), observed_self_employed=dict(leave=round(OBS["leave"], 4), to_opp=round(OBS["to_opp"], 4)), observed_since_2024=dict(leave=round(OB24["leave"], 4), to_opp=round(OB24["to_opp"], 4)), honam_drop_apr_nov=round(100*HD, 1),
-           pr_honam=PRH, self_employed_voters=[round(float(a), 3) for a in M], scenario2=R2, scenario3=R3, compare=RA, honam_districts=need, turnout2024=T24, turnout2026=T26)
+           pr_honam=PRH, self_employed_voters=[round(float(a), 3) for a in M], scenario2=R2, scenario3=R3, compare=RA, compare_persona=RP, persona_share_mae_pp=per_err, honam_districts=need, turnout2024=T24, turnout2026=T26)
 (ROOT/"results/assembly_scenarios23.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 if __name__ == "__main__":
     print(out["self_employed"], out["observed_self_employed"], HD, T24, T26)

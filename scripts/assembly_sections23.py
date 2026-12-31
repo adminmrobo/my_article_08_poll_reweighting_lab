@@ -118,3 +118,38 @@ SRC23 = """<li>자영업자 수: 국가데이터처 <a href="https://eiec.kdi.re
 <li>자영업자, 40·50대, 전북·전남·광주의 정당 지지도: 한국갤럽 2026년 월별·연간 통합 집계표(중앙선거여론조사심의위원회 <a href="https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId=19680&amp;menuNo=200467">등록번호 17414</a>)와 2024년 월별·연간 통합 집계표(<a href="https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId=15558&amp;menuNo=200467">등록번호 13808</a>). 쪽수는 CSV에 적음</li>
 <li>2026년 6월 3일 시도지사·시장·군수 선거 개표: 중앙선거관리위원회(<a href="https://github.com/weidkadf/elected28">elected28</a> 사본), 2024년 시도별 비례 득표: <a href="https://library.nec.go.kr/neweps/epdata/EP24/EBM2024/01/EBM0120240262/448/index.html">제22대 국회의원선거 총람</a> 448쪽</li>
 """
+
+# ── 실제 자료와 가상 한국인 ─────────────────────────
+PX = list(csv.DictReader(open(ROOT/"data/persona/persona_examples.csv", encoding="utf-8-sig"))); CP = K["compare_persona"]; PE = K["persona_share_mae_pp"]
+CSS23 += """.pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}.pc{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;background:var(--panel)}.pc p{margin:.5em 0 0;font-size:15px}.pc .tag{font-size:13px;color:var(--muted)}.pc .real{border-top:1px solid var(--rule);padding-top:.6em}@media(max-width:760px){.pcs{grid-template-columns:1fr}}"""
+def two_html():
+    def row(k):
+        h = f'<tr><td>{TX[k][0]}<br><span class="small">{TX[k][1]}</span></td>'
+        for s in (G24, GP): h += f'<td class="n"><b>{dv(CM[s][k], CM[s]["기준"])}</b></td><td class="n"><b>{dv(CP[s][k], CM[s]["기준"])}</b></td>'
+        return h+"</tr>"
+    gap = max(abs(CM[s][k]["opp_mean"]-CP[s][k]["opp_mean"]) for s in CM for k in "123"); wd = max(CP[s][k]["winner_diff"] for s in CP for k in "123")
+    assert all(CM[s]["3"]["opp_mean"] == CP[s]["3"]["opp_mean"] for s in CM) and gap < 1.5
+    x = next(q for q in K["honam_districts"] if "장성군" in q["district"]); real = {"1": "실제 자료: 이 인물이 사는 광진구의 광진구을 선거구는 2024년에 4,015표 차이로 갈렸습니다.", "2": f"실제 자료: 40대 자영업자는 {SE['number']['40대']/1e4:.0f}만 명, 50대는 {SE['number']['50대']/1e4:.0f}만 명입니다.", "3": f"실제 자료: 장성군이 들어 있는 선거구는 전북·전남에서 가장 먼저 흔들릴 수 있는 곳입니다. 민주당 투표자의 {x['leave_to_lose']:.0f}%가 다른 후보로 옮기면 순위가 바뀝니다."}
+    cards = "".join(f'<div class="pc"><span class="tag">시나리오 {r["시나리오"]}에 해당하는 가상 인물</span><br><b>{r["나이"]}세 {r["성별"]}, {r["직업"]}</b><p>{r["사는 곳"]} · {r["가족"]} · {r["학력"]}</p><p>{r["요약"]}</p><p class="real">{real[r["시나리오"]]}</p></div>' for r in PX)
+    return f"""<section id="two"><div class="wrap"><h2>실제 자료로 한 분석과 NVIDIA 가상 한국인으로 한 분석</h2>
+<div class="scope"><b>이 절의 결론.</b> 두 분석의 의석은 거의 같습니다. NVIDIA 가상 한국인은 숫자에 해당하는 사람을 구체적으로 보여 주어 내용을 전하는 데 도움이 됩니다. 결과를 더 정교하게 하거나 예측의 정확도를 높이는 효과는 기대하기 어렵습니다.</div>
+<h3>1) 실제 자료로 한 분석</h3>
+<p>이 페이지의 본값입니다. 선관위 개표 결과, 주민등록 인구, 국가데이터처의 자영업자 수, 한국갤럽 등의 여론조사를 썼습니다.</p>
+<h3>2) NVIDIA 가상 한국인으로 한 분석</h3>
+<p>NVIDIA가 AI로 만든 가상 한국인 100만 명(Nemotron-Personas-Korea)을 시군구별로 세어, 선거구의 나이 구성만 이 값으로 바꾸었습니다. 득표, 투표율, 자영업자 비율은 1)과 같은 실제 자료입니다. 가상 인물에게 누구를 찍을지 묻지 않았습니다.</p>
+<div class="tw"><table class="nar cft"><caption>야당 지역구 의석의 변화 (선거구별 흔들림을 4,000번 섞은 평균)</caption><thead><tr><th rowspan="2">시나리오와 조건</th><th class="n" colspan="2">2024년 득표에서 출발</th><th class="n" colspan="2">12월 여론에서 출발</th></tr><tr><th class="n">1) 실제</th><th class="n">2) 가상</th><th class="n">1) 실제</th><th class="n">2) 가상</th></tr></thead><tbody>{"".join(row(k) for k in "123")}</tbody></table></div>
+<p class="how">읽는 법: 같은 출발점에서 1)과 2)의 숫자를 견줍니다. 시나리오 3은 나이 구성을 쓰지 않는 계산이라 두 값이 원래 같습니다. 그래서 두 분석이 맞는지 보여 주는 근거는 시나리오 1과 2입니다.</p>
+<p>반올림하기 전의 의석 차이는 가장 큰 경우에도 {gap:.1f}석입니다. 흔들림을 넣지 않고 254곳을 하나씩 견주면 이긴 정당이 다른 곳은 많아야 {wd}곳입니다. 선거구의 나이 비율은 주민등록 인구와 평균 {PE['age2030']}%p(20·30대), {PE['age4050']}%p(40·50대) 달랐습니다. 두 결과가 비슷한 것은 가상 한국인을 공식 통계에 맞추어 만들었기 때문이지, 앞으로의 선거를 맞힌다는 뜻이 아닙니다.</p>
+<h3>숫자 뒤의 사람을 그려 보면</h3>
+<p>세 시나리오에 해당하는 가상 인물을 한 명씩 골랐습니다. <b>모두 AI가 만든 인물이며 실제 사람도, 여론조사 응답자도 아닙니다.</b> 이 자료에는 정치 성향이 없으므로 이들이 누구를 찍을지는 알 수 없습니다.</p>
+<div class="pcs">{cards}</div>
+<p class="how">읽는 법: 위쪽은 가상 인물의 설정이고, 줄 아래는 그 집단이나 지역의 실제 자료입니다. 조건에 맞는 앞쪽 몇 명 가운데 설명하기 좋은 인물을 고른 것이라 그 집단을 대표하지 않습니다.</p>
+<h3>이 도구가 잘하는 일과 못하는 일</h3>
+<div class="tw"><table class="nar"><thead><tr><th>기대할 수 있는 것</th><th>기대하기 어려운 것</th></tr></thead><tbody>
+<tr><td><b>전달력.</b> "40대 자영업자"를 나이, 사는 곳, 가족, 하는 일이 있는 인물로 보여 줍니다. 읽는 사람이 어떤 사람들의 이야기인지 떠올리기 쉬워집니다.</td><td><b>예측의 정확도.</b> 정당 지지나 투표 이력이 없어 선거 결과를 더 잘 맞히게 해 주지 않습니다.</td></tr>
+<tr><td><b>구체성.</b> 나이, 성별, 지역, 학력, 직업을 한 사람 단위로 함께 볼 수 있습니다.</td><td><b>더 정교한 결과.</b> 주민등록 인구 같은 공식 통계가 있는 항목은 공식 통계가 더 정확합니다. 만든 곳도 공개 자료가 부족한 일부 항목은 서로 관계가 없다고 놓고 만들었다고 밝혔습니다.</td></tr>
+<tr><td><b>공개하기 쉬움.</b> 실제 사람의 기록이 아니어서 예시를 그대로 보여 줄 수 있습니다.</td><td><b>실제 응답자를 대신하기.</b> 인물의 이야기는 AI가 지은 것이라 여론의 근거로 쓸 수 없습니다. 자영업자인지 따로 적은 항목도 없어 자영업자 수는 셀 수 없습니다.</td></tr></tbody></table></div>
+<p class="how">읽는 법: 왼쪽은 설명에 쓸 때, 오른쪽은 계산이나 예측에 쓸 때의 이야기입니다. 전달력이 실제로 얼마나 좋아지는지는 독자에게 시험해 보지 않았습니다.</p>
+<p>아래 <a href="#persona">가상 한국인을 쓰면 무엇이 좋아지나</a>에는 오차가 줄어든 결과도 있습니다. 전국 평균 하나만 쓰거나 학력을 맞추지 않은 방법과 견준 것이며, 공식 통계보다 정확하다는 뜻이 아닙니다.</p>
+<p class="small">가상 인물: <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea">NVIDIA Nemotron-Personas-Korea</a> (CC BY 4.0). 원문을 줄여 옮겼고 이름은 뺐습니다. <a href="data/persona/persona_examples.csv">고른 인물의 원래 번호 CSV</a></p>
+</div></section>"""
