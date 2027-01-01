@@ -928,11 +928,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1516,7 +1518,7 @@ Study({quiz:{
          {q:'Lý do đúng khiến độ chính xác học của bộ phân loại người trả lời cực đoan trong công thức 3 bước gốc đạt 100% là?',o:['Vì đã tìm ra hoàn toàn người trả lời cực đoan','Vì đã dự đoán lại nhãn gán bằng quy tắc bằng cùng biến','Vì mẫu đủ lớn'],a:1,why:'Nếu nhãn đúng là quy tắc do nhà nghiên cứu đặt chứ không phải hành vi thật, bộ phân loại chỉ cần học lại quy tắc là đạt độ chính xác cao.',hint:'Hãy xem điểm 3 trong lời giải kết quả.'}]
 }});
 Gloss({
-  'Bộ lọc Kalman':['Bộ lọc Kalman','Phương pháp','Mỗi khi có khảo sát mới, phép tính trộn ước lượng đến hôm qua với khảo sát hôm nay theo độ lớn sai số, rồi vẽ lại đường đi đến giá trị thật.'],
+  'bộ lọc Kalman':['Bộ lọc Kalman','Phương pháp','Mỗi khi có khảo sát mới, phép tính trộn ước lượng đến hôm qua với khảo sát hôm nay theo độ lớn sai số, rồi vẽ lại đường đi đến giá trị thật.'],
   'MCMC':['MCMC (Monte Carlo chuỗi Markov)','Phương pháp','Phương pháp Bayes: liên tục dịch chuyển các ứng viên cho đáp án, lấy hàng nghìn mẫu, rồi từ tập mẫu đó ước lượng cả độ bất định cùng lúc.'],
   'logit':['logit','Thang đo','Thang đo biến xác suất p thành log(p ÷ (1 − p)). Vì các khoảng gần 0 và 1 vẫn giữ được độ lớn ngang nhau, thang này thường được dùng khi cần dịch chuyển tỉ lệ ủng hộ cùng nhau.'],
   'Tổng thể':['Tổng thể','Cơ bản','Toàn bộ nhóm muốn biết. Ở đây là toàn bộ cử tri.'],
@@ -1535,7 +1537,7 @@ Gloss({
   'Kiểm định chéo':['Kiểm định chéo','Kiểm định','Lặp lại việc chia dữ liệu thành phần để xác định và phần còn lại để kiểm tra, luân phiên. Ở đây chia theo bầu cử.'],
   'Phân phối chuẩn':['Phân phối chuẩn','Cơ bản','Phân phối hình chuông. Trong ước lượng tỷ lệ, tổng thể không cần có hình dạng này.'],
   'Định lý giới hạn trung tâm':['Định lý giới hạn trung tâm','Cơ bản','Tính chất trung bình mẫu ngẫu nhiên xấp xỉ phân phối chuẩn khi mẫu lớn. Giả định là chọn ngẫu nhiên.']
-},{scope:'section.level, header.hero',core:['Độ lệch do không trả lời','Thiên lệch (bias)','Hậu kỳ phân tầng','Trọng số','Raking','Cỡ mẫu hiệu dụng','Bầu cử trước','Gộp từng phần','MRP','Hiệu ứng tổ chức','Không gian trạng thái','Kiểm định chéo']});
+},{scope:'section.level, header.hero',core:['bộ lọc Kalman','MCMC','logit','Độ lệch do không trả lời','Thiên lệch (bias)','Hậu kỳ phân tầng','Trọng số','Raking','Cỡ mẫu hiệu dụng','Bầu cử trước','Gộp từng phần','MRP','Hiệu ứng tổ chức','Không gian trạng thái','Kiểm định chéo']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();

@@ -934,11 +934,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1541,7 +1543,7 @@ Gloss({
   '교차검증':['교차검증','검증','데이터를 나눠 일부로 정하고 나머지로 시험하는 일을 돌아가며 반복하는 것. 여기서는 선거 단위로 나눠요.'],
   '정규분포':['정규분포','기초','종 모양 분포. 비율 추정에서는 모집단이 이 모양일 필요가 없어요.'],
   '중심극한정리':['중심극한정리','기초','무작위 표본의 평균은 표본이 크면 대략 정규분포를 따른다는 성질. 무작위 추출이 전제예요.']
-},{scope:'section.level, header.hero',core:['무응답 편향','치우침','사후층화','가중치','레이킹','유효 표본 크기','지난 투표','부분 풀링','MRP','기관 효과','상태공간','교차검증']});
+},{scope:'section.level, header.hero',core:['칼만 필터','MCMC','logit','무응답 편향','치우침','사후층화','가중치','레이킹','유효 표본 크기','지난 투표','부분 풀링','MRP','기관 효과','상태공간','교차검증']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();

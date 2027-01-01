@@ -928,11 +928,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1535,7 +1537,7 @@ Gloss({
   'Cross-validation':['Cross-validation','Validation','Repeatedly splitting data into a part used to determine the model and the rest used to test it. Here the split is by election.'],
   'Normal distribution':['Normal distribution','Basics','A bell-shaped distribution. For estimating proportions, the population does not need to have this shape.'],
   'Central limit theorem':['Central limit theorem','Basics','The property that the mean of a random sample is roughly normally distributed when the sample is large. It presupposes random sampling.']
-},{scope:'section.level, header.hero',core:['Nonresponse bias','Bias','Poststratification','Weight','Raking','Effective sample size','Past vote','Partial pooling','MRP','House effect','State space','Cross-validation']});
+},{scope:'section.level, header.hero',core:['Kalman filter','MCMC','logit','Nonresponse bias','Bias','Poststratification','Weight','Raking','Effective sample size','Past vote','Partial pooling','MRP','House effect','State space','Cross-validation']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();

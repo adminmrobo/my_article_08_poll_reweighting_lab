@@ -928,11 +928,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1535,7 +1537,7 @@ Gloss({
   '交差検証':['交差検証','検証','データを分けて一部で決め、残りで試すことを繰り返す方法。ここでは選挙単位で分けます。'],
   '正規分布':['正規分布','基礎','釣り鐘型の分布。割合の推定では、母集団がこの形である必要はありません。'],
   '中心極限定理':['中心極限定理','基礎','無作為標本の平均は、標本が大きければおおむね正規分布に従うという性質。無作為抽出が前提です。']
-},{scope:'section.level, header.hero',core:['無回答の偏り','偏り','事後層化','重み','レイキング','有効標本サイズ','前回投票','部分プーリング','MRP','機関効果','状態空間','交差検証']});
+},{scope:'section.level, header.hero',core:['カルマンフィルター','MCMC','logit','無回答の偏り','偏り','事後層化','重み','レイキング','有効標本サイズ','前回投票','部分プーリング','MRP','機関効果','状態空間','交差検証']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();

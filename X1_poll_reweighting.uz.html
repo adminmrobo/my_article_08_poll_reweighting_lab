@@ -928,11 +928,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1535,7 +1537,7 @@ Gloss({
   'Kesishgan tekshiruv':['Kesishgan tekshiruv','Tekshiruv','Maʼlumotni bir qismiga oʻrnatib, qolganiga sinash ishini navbatma-navbat takrorlash. Bu yerda saylov birligi boʻyicha ajratiladi.'],
   'Normal taqsimot':['Normal taqsimot','Asos','Qoʻngʻiroq shaklidagi taqsimot. Nisbatni baholashda aholi shunday shaklda boʻlishi shart emas.'],
   'Markaziy limit teoremasi':['Markaziy limit teoremasi','Asos','Tasodifiy tanlanma oʻrtachasi tanlanma katta boʻlsa, taxminan normal taqsimotga ega boʻladi degan xususiyat. Tasodifiy tanlash shart.']
-},{scope:'section.level, header.hero',core:['Javobsizlik xatosi','Siljish (bias)','Postratifikatsiya','Vazn','Raking','Samarali tanlanma hajmi','Oʻtgan saylov','Qism pooling','MRP','Tashkilot effekti','Holat fazosi','Kesishgan tekshiruv']});
+},{scope:'section.level, header.hero',core:['Kalman filtri','MCMC','logit','Javobsizlik xatosi','Siljish (bias)','Postratifikatsiya','Vazn','Raking','Samarali tanlanma hajmi','Oʻtgan saylov','Qism pooling','MRP','Tashkilot effekti','Holat fazosi','Kesishgan tekshiruv']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();

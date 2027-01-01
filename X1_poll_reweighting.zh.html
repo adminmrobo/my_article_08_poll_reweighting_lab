@@ -928,11 +928,13 @@ function Gloss(dict,o){
       return 1;}}), nodes=[];
     while(walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function(n){
-      var txt=n.nodeValue, hit=null, at=1e9;
-      terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
-      if(!hit) return; seen[hit]=1;
-      var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
-      sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after);
+      while(n){   /* 한 문단에 낱말이 여럿이면 모두 표시 (낱말마다 그 섹션에서 처음 한 번) */
+        var txt=n.nodeValue, hit=null, at=1e9;
+        terms.forEach(function(t){ if(seen[t]) return; var i=txt.indexOf(t); if(i>=0&&i<at){at=i;hit=t;} });
+        if(!hit) return; seen[hit]=1;
+        var sp=document.createElement('span'); sp.className='jt'; sp.tabIndex=0; sp.dataset.term=hit; if(core.indexOf(hit)>=0) sp.dataset.core='1';
+        sp.textContent=hit; var after=n.splitText(at); after.nodeValue=after.nodeValue.slice(hit.length); n.parentNode.insertBefore(sp,after); n=after;
+      }
     });
   });
   function show(el){var d=dict[el.dataset.term]; if(!d||!document.body.classList.contains('g-on')&&!(el.dataset.core&&document.body.classList.contains('g-core'))) return;
@@ -1535,7 +1537,7 @@ Gloss({
   '交叉验证':['交叉验证','验证','将数据分成若干部分，轮流用其中一部分确定参数、其余部分测试的做法。此处以选举为单位划分。'],
   '正态分布':['正态分布','基础','钟形分布。在比例估计中，总体并不需要呈此形状。'],
   '中心极限定理':['中心极限定理','基础','随机样本的均值在样本足够大时大致服从正态分布的性质。前提是随机抽样。']
-},{scope:'section.level, header.hero',core:['无应答偏差','偏差（bias）','后分层','权重','Raking','有效样本量','往届投票','部分池化','MRP','机构效应','状态空间','交叉验证']});
+},{scope:'section.level, header.hero',core:['卡尔曼滤波','MCMC','logit','无应答偏差','偏差（bias）','后分层','权重','Raking','有效样本量','往届投票','部分池化','MRP','机构效应','状态空间','交叉验证']});
 
 /* ---------- 시작 ---------- */
 compute(); compute5();
